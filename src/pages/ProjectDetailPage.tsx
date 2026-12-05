@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { useProjects } from "../context/useProjects";
 import { ProjectCard } from "../components/ProjectCard";
 import { CtaSection } from "../components/CtaSection";
+import { ActionButton } from "../components/ActionButton";
 import { NotFoundPage } from "./NotFoundPage";
 
 export const ProjectDetailPage: React.FC = () => {
@@ -77,6 +78,19 @@ export const ProjectDetailPage: React.FC = () => {
                   Project overview
                 </p>
                 <p className="preset-body-upper">{project.overview}</p>
+                {project.projectUrl && (
+                  <div style={{ width: "100%", maxWidth: 376, marginTop: 18 }}>
+                    <ActionButton
+                      label="Visit live site"
+                      href={
+                        /^https?:\/\//i.test(project.projectUrl)
+                          ? project.projectUrl
+                          : `https://${project.projectUrl}`
+                      }
+                      external
+                    />
+                  </div>
+                )}
               </div>
             </div>
           </div>

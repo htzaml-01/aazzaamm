@@ -12,6 +12,13 @@ function clamp(val: number, min: number, max: number) {
   return Math.min(max, Math.max(min, val));
 }
 
+function normalizeProjectUrl(url?: string): string {
+  const trimmed = (url || "").trim();
+  if (!trimmed) return "";
+  if (/^https?:\/\//i.test(trimmed) || trimmed.startsWith("/")) return trimmed;
+  return `https://${trimmed}`;
+}
+
 export const ProjectCard: React.FC<ProjectCardProps> = ({
   project,
   variant = "default",
@@ -43,62 +50,81 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
     rawY.set(0);
   };
 
+  const directUrl = normalizeProjectUrl(project.projectUrl);
+
+  const cardContent = (
+    <article
+      className={`km-card ${variant === "home" ? "km-card--home" : ""}`}
+      onPointerEnter={(e) => {
+        if (e.pointerType !== "touch") setHovered(true);
+      }}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+    >
+      <div ref={wrapperRef} className="km-card-wrapper">
+        <motion.img
+          src={project.coverImage}
+          alt={project.title}
+          className="km-card-bg"
+          animate={{
+            filter: hovered ? "blur(8px)" : "blur(0px)",
+          }}
+          transition={{ type: "spring", bounce: 0, duration: 0.6 }}
+        />
+
+        <motion.div
+          className="km-card-float-wrap"
+          style={{ x: floatX, y: floatY }}
+          animate={{ opacity: hovered ? 1 : 0 }}
+          transition={{ type: "spring", bounce: 0, duration: 0.6 }}
+        >
+          <img
+            src={project.coverImage}
+            alt=""
+            aria-hidden="true"
+            className="km-card-float-img"
+          />
+        </motion.div>
+      </div>
+
+      <div className="km-card-meta">
+        <p className="preset-body-upper" style={{ whiteSpace: "pre" }}>
+          {project.title}
+        </p>
+        <div className="km-card-services">
+          <p
+            className="preset-tag"
+            style={{ opacity: 0.7, whiteSpace: "pre" }}
+          >
+            {project.services[0]}
+          </p>
+          <p
+            className="preset-tag"
+            style={{ opacity: 0.7, whiteSpace: "pre" }}
+          >
+            {project.services[1]}
+          </p>
+        </div>
+      </div>
+    </article>
+  );
+
+  if (directUrl) {
+    return (
+      <a
+        href={directUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="km-card-link"
+      >
+        {cardContent}
+      </a>
+    );
+  }
+
   return (
     <Link to={`/projects/${project.slug}`} className="km-card-link">
-      <article
-        className={`km-card ${variant === "home" ? "km-card--home" : ""}`}
-        onPointerEnter={(e) => {
-          if (e.pointerType !== "touch") setHovered(true);
-        }}
-        onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
-      >
-        <div ref={wrapperRef} className="km-card-wrapper">
-          <motion.img
-            src={project.coverImage}
-            alt={project.title}
-            className="km-card-bg"
-            animate={{
-              filter: hovered ? "blur(8px)" : "blur(0px)",
-            }}
-            transition={{ type: "spring", bounce: 0, duration: 0.6 }}
-          />
-
-          <motion.div
-            className="km-card-float-wrap"
-            style={{ x: floatX, y: floatY }}
-            animate={{ opacity: hovered ? 1 : 0 }}
-            transition={{ type: "spring", bounce: 0, duration: 0.6 }}
-          >
-            <img
-              src={project.coverImage}
-              alt=""
-              aria-hidden="true"
-              className="km-card-float-img"
-            />
-          </motion.div>
-        </div>
-
-        <div className="km-card-meta">
-          <p className="preset-body-upper" style={{ whiteSpace: "pre" }}>
-            {project.title}
-          </p>
-          <div className="km-card-services">
-            <p
-              className="preset-tag"
-              style={{ opacity: 0.7, whiteSpace: "pre" }}
-            >
-              {project.services[0]}
-            </p>
-            <p
-              className="preset-tag"
-              style={{ opacity: 0.7, whiteSpace: "pre" }}
-            >
-              {project.services[1]}
-            </p>
-          </div>
-        </div>
-      </article>
+      {cardContent}
     </Link>
   );
 };

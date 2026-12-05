@@ -17,11 +17,15 @@ create table if not exists public.projects (
   client text not null,
   project_type text not null,
   overview text not null,
+  project_url text not null default '',
   gallery jsonb not null default '[]'::jsonb,
   sort_order integer not null default 0,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.projects
+  add column if not exists project_url text not null default '';
 
 -- Index for fast sorting (top 7 used in Header 3D Carousel)
 create index if not exists projects_sort_idx

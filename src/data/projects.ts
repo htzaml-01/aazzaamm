@@ -8,6 +8,7 @@ export interface ProjectItem {
   client: string;
   projectType: string;
   overview: string;
+  projectUrl?: string;
   gallery: string[];
   sortOrder?: number;
 }

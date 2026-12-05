@@ -14,6 +14,7 @@ export interface DbProjectRow {
   client: string;
   project_type: string;
   overview: string;
+  project_url?: string | null;
   gallery: string[] | null;
   sort_order: number;
   created_at: string;
@@ -30,6 +31,7 @@ function mapRowToProject(row: DbProjectRow): ProjectItem {
     client: row.client,
     projectType: row.project_type,
     overview: row.overview,
+    projectUrl: row.project_url || "",
     gallery: Array.isArray(row.gallery) ? row.gallery : [],
     sortOrder: row.sort_order,
   };
@@ -47,7 +49,7 @@ async function fetchProjectsFromSupabase(): Promise<{
     const { data, error } = await supabase
       .from("projects")
       .select(
-        "id, slug, title, service_1, service_2, cover_image, role, client, project_type, overview, gallery, sort_order, created_at"
+        "id, slug, title, service_1, service_2, cover_image, role, client, project_type, overview, project_url, gallery, sort_order, created_at"
       )
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: false });

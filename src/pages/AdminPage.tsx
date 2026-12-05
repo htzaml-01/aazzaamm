@@ -15,6 +15,7 @@ interface FormState {
   client: string;
   projectType: string;
   overview: string;
+  projectUrl: string;
   gallery: string[];
   sortOrder: number;
 }
@@ -39,6 +40,7 @@ function createEmptyForm(nextOrder: number): FormState {
     client: "",
     projectType: "",
     overview: "",
+    projectUrl: "",
     gallery: [],
     sortOrder: nextOrder,
   };
@@ -81,6 +83,7 @@ export const AdminPage: React.FC = () => {
       client: item.client,
       projectType: item.projectType,
       overview: item.overview,
+      projectUrl: item.projectUrl || "",
       gallery: item.gallery,
       sortOrder: item.sortOrder ?? 0,
     });
@@ -168,6 +171,7 @@ export const AdminPage: React.FC = () => {
       client: form.client.trim() || form.title.trim(),
       project_type: form.projectType.trim() || "Web Application",
       overview: form.overview.trim(),
+      project_url: form.projectUrl.trim(),
       gallery: form.gallery,
       sort_order: Number.isFinite(form.sortOrder) ? form.sortOrder : 0,
     };
@@ -390,8 +394,8 @@ export const AdminPage: React.FC = () => {
                             </span>
                           </div>
                           <span style={{ fontSize: 12, opacity: 0.7 }}>
-                            {item.services[0]} · {item.services[1]} — /projects/
-                            {item.slug}
+                            {item.services[0]} · {item.services[1]} —{" "}
+                            {item.projectUrl ? item.projectUrl : `/projects/${item.slug}`}
                           </span>
                         </div>
 
@@ -608,6 +612,24 @@ export const AdminPage: React.FC = () => {
                         }
                       />
                     </div>
+                  </div>
+
+                  <div className="km-admin-field">
+                    <label className="km-admin-label" htmlFor="p-url">
+                      Live Website URL (jika diisi, klik project langsung buka link ini)
+                    </label>
+                    <input
+                      id="p-url"
+                      className="km-admin-input"
+                      value={form.projectUrl}
+                      onChange={(e) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          projectUrl: e.target.value,
+                        }))
+                      }
+                      placeholder="https://website-project.vercel.app"
+                    />
                   </div>
 
                   <div className="km-admin-field">
