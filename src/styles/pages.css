@@ -903,18 +903,17 @@
 .km-contact-form {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 28px;
   width: 100%;
-  padding: 28px;
-  border: 1px solid var(--ink-subtle);
-  border-radius: 4px;
-  background-color: var(--bg-cream);
+  padding: 20px 0 0 0;
+  border-top: 1px solid var(--ink-subtle);
+  background-color: transparent;
 }
 
 .km-contact-field-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  gap: 24px;
 }
 
 .km-contact-field {
@@ -926,25 +925,26 @@
 
 .km-contact-input {
   width: 100%;
-  padding: 12px 14px;
-  border: 1px solid var(--ink-subtle);
-  border-radius: 2px;
+  padding: 10px 0;
+  border: none;
+  border-bottom: 1px solid var(--ink-subtle);
+  border-radius: 0;
   background-color: transparent;
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.4em;
   outline: none;
   transition: border-color 0.2s ease;
 }
 
 .km-contact-input:focus {
-  border-color: var(--ink);
+  border-bottom-color: var(--ink);
 }
 
 .km-contact-textarea {
   resize: vertical;
-  min-height: 120px;
+  min-height: 100px;
 }
 
 .km-contact-submit-row {
@@ -953,14 +953,14 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 14px;
-  padding-top: 8px;
+  padding-top: 4px;
 }
 
 .km-contact-submit-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 14px 24px;
+  padding: 14px 28px;
   background-color: var(--ink);
   color: var(--cream);
   border-radius: 2px;
@@ -968,23 +968,13 @@
   transition: opacity 0.2s ease;
 }
 
+.km-contact-submit-btn:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
 .km-contact-submit-btn:hover {
   opacity: 0.85;
-}
-
-.km-contact-secondary-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 14px 20px;
-  border: 1px solid var(--ink-subtle);
-  border-radius: 2px;
-  cursor: pointer;
-  transition: border-color 0.2s ease;
-}
-
-.km-contact-secondary-btn:hover {
-  border-color: var(--ink);
 }
 
 @media (max-width: 1199.98px) and (min-width: 810px) {
@@ -1042,6 +1032,6 @@
     padding: 14px 0;
   }
   .km-contact-form {
-    padding: 18px;
+    padding: 20px 0 0 0;
   }
 }

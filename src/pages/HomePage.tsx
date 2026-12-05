@@ -12,13 +12,8 @@ let hasPlayedInitialPreloader = false;
 
 export const HomePage: React.FC = () => {
   const { projects, heroCarouselProjects } = useProjects();
-  const [showPreloader] = useState(() => {
-    if (!hasPlayedInitialPreloader) {
-      hasPlayedInitialPreloader = true;
-      return true;
-    }
-    return false;
-  });
+  const [showPreloader] = useState(() => !hasPlayedInitialPreloader);
+  const [heroRevealed, setHeroRevealed] = useState(() => hasPlayedInitialPreloader);
 
   const [isMobile, setIsMobile] = useState(
     typeof window !== "undefined" ? window.innerWidth < 810 : false
@@ -30,13 +25,18 @@ export const HomePage: React.FC = () => {
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  const heroDelay = showPreloader ? 1.6 : 0.1;
-  const subDelay = showPreloader ? 1.7 : 0.2;
   const ease = [0.5, 0, 0.09, 1.02] as const;
 
   return (
     <div className="km-home">
-      {showPreloader && <Preloader />}
+      {showPreloader && (
+        <Preloader
+          onComplete={() => {
+            hasPlayedInitialPreloader = true;
+            setHeroRevealed(true);
+          }}
+        />
+      )}
 
       <main className="km-main">
         {/* HERO SECTION */}
@@ -45,8 +45,10 @@ export const HomePage: React.FC = () => {
             <motion.div
               style={{ width: "100%" }}
               initial={{ opacity: 0.001, y: 120 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: heroDelay, duration: 1.2, ease }}
+              animate={
+                heroRevealed ? { opacity: 1, y: 0 } : { opacity: 0.001, y: 120 }
+              }
+              transition={{ delay: showPreloader ? 0.05 : 0.1, duration: 1.2, ease }}
             >
               <FitText as="h1" letterSpacing="-0.04em" lineHeight="1em">
                 {isMobile ? "Azzam \nDaniswara" : "Azzam Daniswara"}
@@ -57,8 +59,10 @@ export const HomePage: React.FC = () => {
               <motion.p
                 className="preset-hero-intro km-hero-intro"
                 initial={{ opacity: 0.001, y: 120 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: subDelay, duration: 1.2, ease }}
+                animate={
+                  heroRevealed ? { opacity: 1, y: 0 } : { opacity: 0.001, y: 120 }
+                }
+                transition={{ delay: showPreloader ? 0.15 : 0.2, duration: 1.2, ease }}
               >
                 I build fast, thoughtful websites and web applications that help
                 ambitious businesses earn instant trust and attract the clients
@@ -70,8 +74,10 @@ export const HomePage: React.FC = () => {
               <motion.div
                 className="km-hero-btn-wrap"
                 initial={{ opacity: 0.001, y: 120 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: subDelay, duration: 1.2, ease }}
+                animate={
+                  heroRevealed ? { opacity: 1, y: 0 } : { opacity: 0.001, y: 120 }
+                }
+                transition={{ delay: showPreloader ? 0.15 : 0.2, duration: 1.2, ease }}
               >
                 <ActionButton
                   label="Let's talk"
