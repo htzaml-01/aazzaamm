@@ -164,14 +164,58 @@ async function fetchAllFromSupabase() {
   return { ...projRes, ...catRes };
 }
 
+const CACHE_KEY_PROJECTS = "az_cached_projects_v1";
+const CACHE_KEY_CATEGORIES = "az_cached_categories_v1";
+
+function readCachedProjects(): ProjectItem[] | null {
+  try {
+    const raw = window.localStorage.getItem(CACHE_KEY_PROJECTS);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as ProjectItem[]) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedProjects(items: ProjectItem[]) {
+  try {
+    window.localStorage.setItem(CACHE_KEY_PROJECTS, JSON.stringify(items));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+function readCachedCategories(): ServiceCategory[] | null {
+  try {
+    const raw = window.localStorage.getItem(CACHE_KEY_CATEGORIES);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as ServiceCategory[]) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedCategories(items: ServiceCategory[]) {
+  try {
+    window.localStorage.setItem(CACHE_KEY_CATEGORIES, JSON.stringify(items));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
 export const ProjectsProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [projects, setProjects] = useState<ProjectItem[]>(() =>
-    isSupabaseConfigured ? [] : PROJECTS
-  );
-  const [categories, setCategories] =
-    useState<ServiceCategory[]>(DEFAULT_CATEGORIES);
+  const [projects, setProjects] = useState<ProjectItem[]>(() => {
+    if (!isSupabaseConfigured) return PROJECTS;
+    return readCachedProjects() ?? [];
+  });
+  const [categories, setCategories] = useState<ServiceCategory[]>(() => {
+    if (!isSupabaseConfigured) return DEFAULT_CATEGORIES;
+    return readCachedCategories() ?? DEFAULT_CATEGORIES;
+  });
   const [categoriesSource, setCategoriesSource] = useState<
     "supabase" | "fallback"
   >("fallback");
@@ -189,6 +233,9 @@ export const ProjectsProvider: React.FC<{ children: React.ReactNode }> = ({
     setCategories(result.categories);
     setCategoriesSource(result.categoriesSource);
     setCategoriesError(result.categoriesError);
+    if (result.source === "supabase") writeCachedProjects(result.items);
+    if (result.categoriesSource === "supabase")
+      writeCachedCategories(result.categories);
     setLoading(false);
   }, []);
 
@@ -203,6 +250,9 @@ export const ProjectsProvider: React.FC<{ children: React.ReactNode }> = ({
       setCategories(result.categories);
       setCategoriesSource(result.categoriesSource);
       setCategoriesError(result.categoriesError);
+      if (result.source === "supabase") writeCachedProjects(result.items);
+      if (result.categoriesSource === "supabase")
+        writeCachedCategories(result.categories);
       setLoading(false);
     });
     return () => {
