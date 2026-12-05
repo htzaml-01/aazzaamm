@@ -20,7 +20,6 @@ export const ImageRing3D: React.FC<ImageRing3DProps> = ({
 }) => {
   const navigate = useNavigate();
   const containerRef = useRef<HTMLDivElement>(null);
-  const parallaxRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const sliceRefs = useRef<Array<{ el: HTMLDivElement | null; baseAngle: number }>>([]);
 
@@ -29,7 +28,6 @@ export const ImageRing3D: React.FC<ImageRing3DProps> = ({
   const angleRef = useRef(0);
   const velRef = useRef(0);
   const lastTimeRef = useRef(0);
-  const startScrollYRef = useRef(0);
   const draggingRef = useRef(false);
   const pointerIdRef = useRef<number | null>(null);
   const startClientPosRef = useRef({ x: 0, y: 0 });
@@ -62,8 +60,6 @@ export const ImageRing3D: React.FC<ImageRing3DProps> = ({
   const reflectionOpacity = 0.25;
   const reflectionHeight = 0.6;
   const reflectionGap = 1;
-  const parallax = true;
-  const parallaxIntensity = 20;
 
   const effectiveCount = Math.max(images.length, 5);
 
@@ -117,16 +113,6 @@ export const ImageRing3D: React.FC<ImageRing3DProps> = ({
     }
   }, [getBrightness]);
 
-  const applyParallax = useCallback(() => {
-    if (!parallaxRef.current) return;
-    if (!parallax || reducedMotionRef.current) {
-      parallaxRef.current.style.transform = "translateY(0px)";
-      return;
-    }
-    const offset = (window.scrollY - startScrollYRef.current) * (parallaxIntensity / 100);
-    parallaxRef.current.style.transform = `translateY(${offset}px)`;
-  }, [parallax, parallaxIntensity]);
-
   useEffect(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -153,15 +139,13 @@ export const ImageRing3D: React.FC<ImageRing3DProps> = ({
     );
     io.observe(el);
 
-    startScrollYRef.current = window.scrollY || 0;
     reducedMotionRef.current = !!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
-    applyParallax();
 
     return () => {
       ro.disconnect();
       io.disconnect();
     };
-  }, [applyParallax]);
+  }, []);
 
   useEffect(() => {
     applyTransform();
@@ -189,7 +173,6 @@ export const ImageRing3D: React.FC<ImageRing3DProps> = ({
         velRef.current *= Math.exp(-3.5 * dt);
         applyTransform();
         applyLighting();
-        applyParallax();
       }
 
       rafRef.current = requestAnimationFrame(step);
@@ -197,7 +180,7 @@ export const ImageRing3D: React.FC<ImageRing3DProps> = ({
 
     rafRef.current = requestAnimationFrame(step);
     return () => cancelAnimationFrame(rafRef.current);
-  }, [applyTransform, applyLighting, applyParallax, baseRotationSpeed, dragSmoothing]);
+  }, [applyTransform, applyLighting, baseRotationSpeed, dragSmoothing]);
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     draggingRef.current = true;
@@ -276,19 +259,16 @@ export const ImageRing3D: React.FC<ImageRing3DProps> = ({
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        touchAction: "none",
+        touchAction: isMobile ? "pan-y" : "none",
         cursor: isDragging ? "grabbing" : "grab",
       }}
     >
       <div
-        ref={parallaxRef}
         style={{
           position: "relative",
           width: `${imageWidth}px`,
           height: `${imageHeight}px`,
-          transform: "translateY(0px)",
           transformStyle: "preserve-3d",
-          willChange: "transform",
         }}
       >
         <div
