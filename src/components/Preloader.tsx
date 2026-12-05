@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
 import { PRELOADER_IMAGES } from "../data/projects";
+import { useProjects } from "../context/useProjects";
 
 interface PreloaderProps {
   onComplete?: () => void;
 }
 
 export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
+  const { heroCarouselProjects, loading } = useProjects();
   const containerRef = useRef<HTMLDivElement>(null);
   const [percent, setPercent] = useState(0);
   const [imageIdx, setImageIdx] = useState(0);
@@ -27,14 +29,21 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
     return () => ro.disconnect();
   }, []);
 
+  const activeImages =
+    heroCarouselProjects.length > 0
+      ? heroCarouselProjects.map((p) => p.coverImage).filter(Boolean)
+      : loading
+        ? []
+        : PRELOADER_IMAGES;
+
   // Cycle preloader images every 120ms
   useEffect(() => {
-    if (done) return;
+    if (done || activeImages.length === 0) return;
     const id = window.setInterval(() => {
-      setImageIdx((prev) => (prev + 1) % PRELOADER_IMAGES.length);
+      setImageIdx((prev) => (prev + 1) % activeImages.length);
     }, 120);
     return () => window.clearInterval(id);
-  }, [done]);
+  }, [done, activeImages.length]);
 
   // Animate 0 -> 100% over 1.5s cubic ease-out, then lift curtain
   useEffect(() => {
@@ -118,19 +127,22 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
             width: imageWidth,
             height: imageHeight,
             overflow: "hidden",
-            backgroundColor: "transparent",
+            backgroundColor:
+              activeImages.length > 0 ? "transparent" : "rgba(15, 15, 15, 0.05)",
           }}
         >
-          <img
-            src={PRELOADER_IMAGES[imageIdx]}
-            alt=""
-            style={{
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-              display: "block",
-            }}
-          />
+          {activeImages.length > 0 && (
+            <img
+              src={activeImages[imageIdx % activeImages.length]}
+              alt=""
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                display: "block",
+              }}
+            />
+          )}
         </div>
 
         <div

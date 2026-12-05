@@ -167,7 +167,9 @@ async function fetchAllFromSupabase() {
 export const ProjectsProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [projects, setProjects] = useState<ProjectItem[]>(PROJECTS);
+  const [projects, setProjects] = useState<ProjectItem[]>(() =>
+    isSupabaseConfigured ? [] : PROJECTS
+  );
   const [categories, setCategories] =
     useState<ServiceCategory[]>(DEFAULT_CATEGORIES);
   const [categoriesSource, setCategoriesSource] = useState<
