@@ -94,7 +94,7 @@ export const HomePage: React.FC = () => {
                 return {
                   src: p.coverImage,
                   alt: p.title,
-                  href: externalHref || `/projects/${p.slug}`,
+                  href: externalHref || undefined,
                   external: Boolean(externalHref),
                 };
               })}

@@ -438,7 +438,7 @@ export const AdminPage: React.FC = () => {
                           </div>
                           <span style={{ fontSize: 12, opacity: 0.7 }}>
                             {item.services[0]} · {item.services[1]} —{" "}
-                            {item.projectUrl ? item.projectUrl : `/projects/${item.slug}`}
+                            {item.projectUrl || "Belum ada URL"}
                           </span>
                         </div>
 
@@ -556,6 +556,24 @@ export const AdminPage: React.FC = () => {
                     </div>
                   </div>
 
+                  <div className="km-admin-field">
+                    <label className="km-admin-label" htmlFor="p-url">
+                      Live Website URL (diklik langsung buka link ini)
+                    </label>
+                    <input
+                      id="p-url"
+                      className="km-admin-input"
+                      value={form.projectUrl}
+                      onChange={(e) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          projectUrl: e.target.value,
+                        }))
+                      }
+                      placeholder="https://website-project.vercel.app"
+                    />
+                  </div>
+
                   <div className="km-admin-row-2">
                     <div className="km-admin-field">
                       <label className="km-admin-label" htmlFor="p-svc1">
@@ -655,24 +673,6 @@ export const AdminPage: React.FC = () => {
                         }
                       />
                     </div>
-                  </div>
-
-                  <div className="km-admin-field">
-                    <label className="km-admin-label" htmlFor="p-url">
-                      Live Website URL (jika diisi, klik project langsung buka link ini)
-                    </label>
-                    <input
-                      id="p-url"
-                      className="km-admin-input"
-                      value={form.projectUrl}
-                      onChange={(e) =>
-                        setForm((prev) => ({
-                          ...prev,
-                          projectUrl: e.target.value,
-                        }))
-                      }
-                      placeholder="https://website-project.vercel.app"
-                    />
                   </div>
 
                   <div className="km-admin-field">

@@ -1,6 +1,5 @@
 import React, { useRef, useState } from "react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
-import { Link } from "react-router-dom";
 import type { ProjectItem } from "../data/projects";
 
 interface ProjectCardProps {
@@ -122,9 +121,5 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
     );
   }
 
-  return (
-    <Link to={`/projects/${project.slug}`} className="km-card-link">
-      {cardContent}
-    </Link>
-  );
+  return <div className="km-card-link">{cardContent}</div>;
 };
