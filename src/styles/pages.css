@@ -621,17 +621,6 @@
   width: 100%;
 }
 
-.km-subpage-meta-bar {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  width: 100%;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--ink-subtle);
-}
-
 .km-meta-muted {
   opacity: 0.65;
 }

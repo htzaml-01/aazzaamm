@@ -1,26 +1,16 @@
 import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { FitText } from "../components/FitText";
-import { useProjects } from "../context/useProjects";
-
-const TIMELINE_OPTIONS = [
-  "Immediate (This month)",
-  "1–2 Months",
-  "Flexible",
-];
 
 const TARGET_EMAIL = "azzamdaniswara1207@gmail.com";
 
 export const ContactPage: React.FC = () => {
-  const { categories } = useProjects();
   const [isMobile, setIsMobile] = useState(
     typeof window !== "undefined" ? window.innerWidth < 810 : false
   );
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [selectedScope, setSelectedScope] = useState<string>("");
-  const [timeline, setTimeline] = useState<string>(TIMELINE_OPTIONS[0]);
-  const [details, setDetails] = useState("");
+  const [message, setMessage] = useState("");
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
@@ -35,23 +25,11 @@ export const ContactPage: React.FC = () => {
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  const activeScope =
-    selectedScope || categories[0]?.name || "Web Development";
-
-  const composeAutoMessage = () => {
-    const trimmedDetails = details.trim();
-    const senderName = name.trim() || "A prospective client";
-    const summaryLine = `${senderName} is reaching out regarding ${activeScope} (Timeline: ${timeline}).`;
-    return trimmedDetails
-      ? `${summaryLine}\n\n${trimmedDetails}`
-      : `${summaryLine}\n\nLooking to start a conversation about scope, availability, and next steps.`;
-  };
-
   const buildFallbackMailto = () => {
     const subject = encodeURIComponent(
-      `Project Inquiry — ${activeScope}${name.trim() ? ` (${name.trim()})` : ""}`
+      `Portfolio Inquiry${name.trim() ? ` from ${name.trim()}` : ""}`
     );
-    const body = encodeURIComponent(composeAutoMessage());
+    const body = encodeURIComponent(message.trim());
     return `mailto:${TARGET_EMAIL}?subject=${subject}&body=${body}`;
   };
 
@@ -69,16 +47,15 @@ export const ContactPage: React.FC = () => {
     e.preventDefault();
     setStatusMessage(null);
 
-    if (!name.trim() || !email.trim()) {
+    if (!name.trim() || !email.trim() || !message.trim()) {
       setStatusMessage({
         type: "error",
-        text: "Please enter your name and email address so Azzam can reply.",
+        text: "Please fill in your name, email, and message.",
       });
       return;
     }
 
     setSubmitting(true);
-    const composedText = composeAutoMessage();
 
     try {
       const response = await fetch(
@@ -93,10 +70,8 @@ export const ContactPage: React.FC = () => {
             name: name.trim(),
             email: email.trim(),
             _replyto: email.trim(),
-            _subject: `Portfolio Inquiry — ${activeScope} (${name.trim()})`,
-            discipline: activeScope,
-            timeline,
-            message: composedText,
+            _subject: `Portfolio Inquiry from ${name.trim()}`,
+            message: message.trim(),
             _template: "table",
             _captcha: "false",
           }),
@@ -120,11 +95,11 @@ export const ContactPage: React.FC = () => {
 
       setStatusMessage({
         type: "success",
-        text: `Sent directly to ${TARGET_EMAIL}. Thanks, ${name.trim()}—I'll reply soon.`,
+        text: `Sent to ${TARGET_EMAIL}. Thanks, ${name.trim()}—I'll reply soon.`,
       });
       setName("");
       setEmail("");
-      setDetails("");
+      setMessage("");
     } catch {
       setStatusMessage({
         type: "error",
@@ -142,13 +117,6 @@ export const ContactPage: React.FC = () => {
     <div className="km-contact-page">
       <main className="km-main">
         <section className="km-subpage-hero">
-          <div className="km-subpage-meta-bar">
-            <span className="preset-tag km-meta-muted">04 / CONTACT</span>
-            <span className="preset-tag km-meta-muted">
-              AVAILABLE FOR NEW PROJECTS
-            </span>
-          </div>
-
           <motion.div
             style={{ width: "100%" }}
             initial={{ opacity: 0.001, y: 80 }}
@@ -174,7 +142,7 @@ export const ContactPage: React.FC = () => {
             >
               <p className="preset-hero-intro km-contact-intro">
                 Have a website, web application, or digital product in mind?
-                Reach out directly or send your project details here.
+                Reach out directly or send a message here.
               </p>
 
               <div className="km-contact-channels">
@@ -239,7 +207,7 @@ export const ContactPage: React.FC = () => {
               </div>
             </motion.div>
 
-            {/* RIGHT COLUMN: BORDERLESS DIRECT INQUIRY */}
+            {/* RIGHT COLUMN: MINIMAL DIRECT MESSAGE FORM */}
             <motion.form
               className="km-contact-form"
               onSubmit={handleSubmit}
@@ -280,56 +248,16 @@ export const ContactPage: React.FC = () => {
               </div>
 
               <div className="km-contact-field">
-                <span className="preset-tag km-meta-muted">PROJECT DISCIPLINE</span>
-                <div className="km-filter-bar">
-                  {(categories.length > 0
-                    ? categories.map((c) => c.name)
-                    : ["Frontend Engineering", "Full-Stack Web", "UI Motion"]
-                  ).map((cat) => {
-                    const isActive = activeScope === cat;
-                    return (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={() => setSelectedScope(cat)}
-                        className={`km-tab ${isActive ? "km-tab--active" : ""}`}
-                      >
-                        <span className="preset-tag km-tab-text">{cat}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="km-contact-field">
-                <span className="preset-tag km-meta-muted">ESTIMATED TIMELINE</span>
-                <div className="km-filter-bar">
-                  {TIMELINE_OPTIONS.map((opt) => {
-                    const isActive = timeline === opt;
-                    return (
-                      <button
-                        key={opt}
-                        type="button"
-                        onClick={() => setTimeline(opt)}
-                        className={`km-tab ${isActive ? "km-tab--active" : ""}`}
-                      >
-                        <span className="preset-tag km-tab-text">{opt}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="km-contact-field">
                 <label htmlFor="contact-details" className="preset-tag km-meta-muted">
-                  PROJECT OVERVIEW
+                  MESSAGE *
                 </label>
                 <textarea
                   id="contact-details"
-                  rows={4}
-                  placeholder="Optional — share what you're building, or send directly with your selected scope..."
-                  value={details}
-                  onChange={(e) => setDetails(e.target.value)}
+                  rows={5}
+                  required
+                  placeholder="Write your message here..."
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
                   className="km-contact-input km-contact-textarea"
                 />
               </div>

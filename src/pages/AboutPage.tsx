@@ -69,22 +69,8 @@ const PROFILE_ROWS = [
   { label: "Direct Email", value: "azzamdaniswara1207@gmail.com" },
 ];
 
-function getSurabayaClock(): string {
-  try {
-    return new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Asia/Jakarta",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    }).format(new Date());
-  } catch {
-    return "GMT+7";
-  }
-}
-
 export const AboutPage: React.FC = () => {
   const { projects, categories } = useProjects();
-  const [localTime, setLocalTime] = useState<string>(() => getSurabayaClock());
   const [isMobile, setIsMobile] = useState(
     typeof window !== "undefined" ? window.innerWidth < 810 : false
   );
@@ -95,13 +81,6 @@ export const AboutPage: React.FC = () => {
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setLocalTime(getSurabayaClock());
-    }, 30000);
-    return () => window.clearInterval(timer);
-  }, []);
-
   const ease = [0.5, 0, 0.09, 1.02] as const;
 
   return (
@@ -109,13 +88,6 @@ export const AboutPage: React.FC = () => {
       <main className="km-main">
         {/* PAGE HEADER & EDITORIAL SPREAD */}
         <section className="km-subpage-hero">
-          <div className="km-subpage-meta-bar">
-            <span className="preset-tag km-meta-muted">03 / PROFILE</span>
-            <span className="preset-tag km-meta-muted">
-              SURABAYA, ID · {localTime} WIB
-            </span>
-          </div>
-
           <motion.div
             style={{ width: "100%" }}
             initial={{ opacity: 0.001, y: 80 }}
