@@ -5,7 +5,7 @@ Portfolio web developer dengan animasi interaktif (3D Image Ring, magnetic proje
 ## Fitur Utama
 - **Header 3D Carousel (Top 7)**: Otomatis mengambil **7 project teratas** (berdasarkan `sort_order ASC, created_at DESC`) dari Supabase.
 - **Admin Dashboard (`/admin`)**:
-  - Login aman menggunakan **Supabase Auth** (Email + Password).
+  - Langsung akses `/admin` tanpa login password.
   - Tambah, edit, hapus project, dan atur urutan prioritas (`↑` / `↓`) untuk menentukan 7 project yang tampil di carousel header.
   - Upload cover image dan gallery images langsung ke Supabase Storage (`project-media`) atau gunakan URL.
 - **Fallback Otomatis**: Jika `.env` Supabase belum diisi, website tetap berjalan normal dengan data bawaan.
@@ -13,8 +13,7 @@ Portfolio web developer dengan animasi interaktif (3D Image Ring, magnetic proje
 ## Setup Supabase
 1. Buat project baru di [Supabase](https://supabase.com/).
 2. Buka **SQL Editor**, salin dan jalankan seluruh isi file [`supabase/schema.sql`](./supabase/schema.sql) (membuat tabel `projects`, RLS policies, bucket `project-media`, dan 6 data awal).
-3. Buka **Authentication → Users → Add user** untuk membuat akun login Admin Anda.
-4. Salin **Project URL** dan **Anon Public Key** dari **Project Settings → API**.
+3. Salin **Project URL** (Data API) dan **Publishable key** (`sb_publishable_...`) dari **Project Settings → API Keys**.
 
 ## Setup Lokal
 1. Salin `.env.example` menjadi `.env`:

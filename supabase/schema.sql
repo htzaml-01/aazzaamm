@@ -41,32 +41,20 @@ create trigger trg_projects_updated_at
   before update on public.projects
   for each row execute function public.handle_projects_updated_at();
 
--- 2. Row Level Security (RLS)
+-- 2. Row Level Security (RLS) - Open access for passwordless /admin
 alter table public.projects enable row level security;
 
 drop policy if exists "Public can view projects" on public.projects;
-create policy "Public can view projects"
-  on public.projects for select
-  using (true);
-
 drop policy if exists "Authenticated users can insert projects" on public.projects;
-create policy "Authenticated users can insert projects"
-  on public.projects for insert
-  to authenticated
-  with check (true);
-
 drop policy if exists "Authenticated users can update projects" on public.projects;
-create policy "Authenticated users can update projects"
-  on public.projects for update
-  to authenticated
+drop policy if exists "Authenticated users can delete projects" on public.projects;
+drop policy if exists "Allow public read/write projects" on public.projects;
+
+create policy "Allow public read/write projects"
+  on public.projects for all
+  to anon, authenticated
   using (true)
   with check (true);
-
-drop policy if exists "Authenticated users can delete projects" on public.projects;
-create policy "Authenticated users can delete projects"
-  on public.projects for delete
-  to authenticated
-  using (true);
 
 -- 3. Storage bucket for uploading project images from Admin
 insert into storage.buckets (id, name, public)
@@ -74,27 +62,16 @@ values ('project-media', 'project-media', true)
 on conflict (id) do nothing;
 
 drop policy if exists "Public can view project media" on storage.objects;
-create policy "Public can view project media"
-  on storage.objects for select
-  using (bucket_id = 'project-media');
-
 drop policy if exists "Authenticated users can upload project media" on storage.objects;
-create policy "Authenticated users can upload project media"
-  on storage.objects for insert
-  to authenticated
-  with check (bucket_id = 'project-media');
-
 drop policy if exists "Authenticated users can update project media" on storage.objects;
-create policy "Authenticated users can update project media"
-  on storage.objects for update
-  to authenticated
-  using (bucket_id = 'project-media');
-
 drop policy if exists "Authenticated users can delete project media" on storage.objects;
-create policy "Authenticated users can delete project media"
-  on storage.objects for delete
-  to authenticated
-  using (bucket_id = 'project-media');
+drop policy if exists "Allow public media access" on storage.objects;
+
+create policy "Allow public media access"
+  on storage.objects for all
+  to anon, authenticated
+  using (bucket_id = 'project-media')
+  with check (bucket_id = 'project-media');
 
 -- 4. Seed initial 6 projects (won't overwrite existing rows)
 insert into public.projects (

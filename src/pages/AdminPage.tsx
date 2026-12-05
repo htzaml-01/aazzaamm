@@ -1,6 +1,5 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import type { Session } from "@supabase/supabase-js";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
 import { useProjects } from "../context/useProjects";
 import { SERVICES, type ProjectItem } from "../data/projects";
@@ -47,13 +46,6 @@ function createEmptyForm(nextOrder: number): FormState {
 
 export const AdminPage: React.FC = () => {
   const { projects, loading, source, refreshProjects } = useProjects();
-  const [session, setSession] = useState<Session | null>(null);
-  const [authLoading, setAuthLoading] = useState<boolean>(isSupabaseConfigured);
-
-  // Login form state
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [authError, setAuthError] = useState("");
 
   // CRUD state
   const minSortOrder =
@@ -70,43 +62,6 @@ export const AdminPage: React.FC = () => {
     type: "ok" | "error";
     text: string;
   } | null>(null);
-
-  useEffect(() => {
-    if (!supabase) return;
-
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setAuthLoading(false);
-    });
-
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      setSession(nextSession);
-    });
-
-    return () => {
-      sub.subscription.unsubscribe();
-    };
-  }, []);
-
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!supabase) return;
-    setAuthError("");
-    setAuthLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
-    setAuthLoading(false);
-    if (error) {
-      setAuthError(error.message);
-    }
-  };
-
-  const handleLogout = async () => {
-    if (!supabase) return;
-    await supabase.auth.signOut();
-  };
 
   const startCreate = () => {
     setForm(createEmptyForm(minSortOrder));
@@ -321,24 +276,15 @@ export const AdminPage: React.FC = () => {
             <Link to="/" className="km-admin-btn km-admin-btn--ghost">
               ← View Site
             </Link>
-            {session && (
-              <>
-                <button
-                  type="button"
-                  className="km-admin-btn km-admin-btn--ghost"
-                  onClick={() => void refreshProjects()}
-                  disabled={loading}
-                >
-                  Refresh
-                </button>
-                <button
-                  type="button"
-                  className="km-admin-btn km-admin-btn--ghost"
-                  onClick={() => void handleLogout()}
-                >
-                  Sign out ({session.user.email})
-                </button>
-              </>
+            {isSupabaseConfigured && (
+              <button
+                type="button"
+                className="km-admin-btn km-admin-btn--ghost"
+                onClick={() => void refreshProjects()}
+                disabled={loading}
+              >
+                Refresh
+              </button>
             )}
           </div>
         </header>
@@ -350,58 +296,9 @@ export const AdminPage: React.FC = () => {
               Tambahkan <code>VITE_SUPABASE_URL</code> dan{" "}
               <code>VITE_SUPABASE_ANON_KEY</code> ke file <code>.env</code>{" "}
               (lokal) atau Environment Variables di Vercel, lalu jalankan SQL di{" "}
-              <code>supabase/schema.sql</code> pada Supabase SQL Editor dan buat
-              1 user di Supabase Authentication → Users untuk login admin.
+              <code>supabase/schema.sql</code> pada Supabase SQL Editor.
             </p>
           </div>
-        ) : authLoading ? (
-          <p className="preset-body-upper">Checking session...</p>
-        ) : !session ? (
-          <form className="km-admin-auth-card" onSubmit={handleLogin}>
-            <h2 className="km-admin-panel-title">Admin Sign In</h2>
-            <p style={{ fontSize: 14, opacity: 0.75, lineHeight: 1.4 }}>
-              Masuk dengan akun Supabase Auth (Authentication → Users) untuk
-              mengelola project dan carousel header.
-            </p>
-
-            {authError && (
-              <div className="km-admin-msg km-admin-msg--error">{authError}</div>
-            )}
-
-            <div className="km-admin-field">
-              <label className="km-admin-label" htmlFor="admin-email">
-                Email
-              </label>
-              <input
-                id="admin-email"
-                type="email"
-                required
-                className="km-admin-input"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="azzamdaniswara1207@gmail.com"
-              />
-            </div>
-
-            <div className="km-admin-field">
-              <label className="km-admin-label" htmlFor="admin-password">
-                Password
-              </label>
-              <input
-                id="admin-password"
-                type="password"
-                required
-                className="km-admin-input"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-              />
-            </div>
-
-            <button type="submit" className="km-admin-btn">
-              Sign In
-            </button>
-          </form>
         ) : (
           <>
             <div className="km-admin-banner">
