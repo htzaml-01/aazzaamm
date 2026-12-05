@@ -79,8 +79,8 @@
   position: absolute;
   left: 0;
   right: 0;
-  height: 520px;
-  top: calc(54.625% - 260px);
+  height: 540px;
+  top: calc(52% - 250px);
   z-index: 1;
 }
 
@@ -166,10 +166,10 @@
     display: none;
   }
   .km-hero-ring {
-    height: 340px;
-    left: -313px;
-    right: -313px;
-    top: calc(54.625% - 170px);
+    height: 420px;
+    left: 0;
+    right: 0;
+    top: calc(52% - 210px);
   }
   .km-projects-grid {
     grid-template-columns: repeat(1, minmax(50px, 1fr));
@@ -187,7 +187,7 @@
   .km-hero-container {
     height: auto;
     min-height: calc(100svh - 72px);
-    gap: 20px;
+    gap: 16px;
     overflow: visible;
   }
   .km-hero-spacer,
@@ -213,9 +213,9 @@
     top: auto;
     left: auto;
     right: auto;
-    width: calc(100% + 140px);
-    margin: 0 -70px;
-    height: 245px;
+    width: 100%;
+    margin: 0;
+    height: 225px;
     flex-shrink: 0;
   }
   .km-projects-section {

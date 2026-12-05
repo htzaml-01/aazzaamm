@@ -65,7 +65,11 @@ export const HomePage: React.FC = () => {
               }
               transition={{ delay: showPreloader ? 0.05 : 0.1, duration: 1.2, ease }}
             >
-              <FitText as="h1" letterSpacing="-0.04em" lineHeight="1em">
+              <FitText
+                as="h1"
+                letterSpacing="-0.04em"
+                lineHeight={isMobile ? "0.94em" : "1em"}
+              >
                 {isMobile ? "Azzam \nDaniswara" : "Azzam Daniswara"}
               </FitText>
             </motion.div>

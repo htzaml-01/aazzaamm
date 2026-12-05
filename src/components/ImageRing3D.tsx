@@ -57,8 +57,8 @@ export const ImageRing3D: React.FC<ImageRing3DProps> = ({
   const lightIntensity = 0.14;
   const lightAngle = 50;
   const reflection = true;
-  const reflectionOpacity = 0.25;
-  const reflectionHeight = 0.6;
+  const reflectionOpacity = 0.16;
+  const reflectionHeight = 0.45;
   const reflectionGap = 1;
 
   const effectiveCount = Math.max(images.length, 5);
@@ -75,14 +75,14 @@ export const ImageRing3D: React.FC<ImageRing3DProps> = ({
     const availW = Math.max(size.width - pad * 2, 1);
     const availH = Math.max(size.height - pad * 2, 1);
     const diameter = radius * 2;
-    const totalW = diameter + imageWidth;
+    const totalW = diameter * 1.04;
     const depthFactor = 1 + Math.min(0.35, radius / Math.max(perspective, 1));
     const projectedW = totalW * depthFactor;
     const projectedH =
       imageHeight * Math.cos(tiltRad) + diameter * Math.sin(Math.abs(tiltRad));
-    const totalH = Math.max(projectedH, imageHeight) * 1.12 * depthFactor;
+    const totalH = Math.max(projectedH, imageHeight) * 1.08 * depthFactor;
     return Math.max(1e-4, Math.min(availW / Math.max(projectedW, 1), availH / Math.max(totalH, 1)));
-  }, [fitPadding, size.width, size.height, radius, imageWidth, perspective, imageHeight, tiltRad]);
+  }, [fitPadding, size.width, size.height, radius, perspective, imageHeight, tiltRad]);
 
   const finalScale = useMemo(() => {
     const refRatio = size.width / Math.max(referenceWidth, 1);
@@ -363,9 +363,9 @@ export const ImageRing3D: React.FC<ImageRing3DProps> = ({
                             opacity: reflectionOpacity,
                             pointerEvents: "none",
                             WebkitMaskImage:
-                              "linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 45%)",
+                              "linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0) 38%)",
                             maskImage:
-                              "linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 45%)",
+                              "linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0) 38%)",
                           }}
                         />
                       )}
