@@ -1,0 +1,119 @@
+import React, { useCallback, useEffect, useState } from "react";
+import { PROJECTS, type ProjectItem } from "../data/projects";
+import { isSupabaseConfigured, supabase } from "../lib/supabase";
+import { ProjectsContext } from "./useProjects";
+
+export interface DbProjectRow {
+  id: string;
+  slug: string;
+  title: string;
+  service_1: string;
+  service_2: string;
+  cover_image: string;
+  role: string;
+  client: string;
+  project_type: string;
+  overview: string;
+  gallery: string[] | null;
+  sort_order: number;
+  created_at: string;
+}
+
+function mapRowToProject(row: DbProjectRow): ProjectItem {
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    services: [row.service_1, row.service_2],
+    coverImage: row.cover_image,
+    role: row.role,
+    client: row.client,
+    projectType: row.project_type,
+    overview: row.overview,
+    gallery: Array.isArray(row.gallery) ? row.gallery : [],
+    sortOrder: row.sort_order,
+  };
+}
+
+async function fetchProjectsFromSupabase(): Promise<{
+  items: ProjectItem[];
+  source: "supabase" | "fallback";
+}> {
+  if (!supabase) {
+    return { items: PROJECTS, source: "fallback" };
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from("projects")
+      .select(
+        "id, slug, title, service_1, service_2, cover_image, role, client, project_type, overview, gallery, sort_order, created_at"
+      )
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.warn("Supabase fetch projects error:", error.message);
+      return { items: PROJECTS, source: "fallback" };
+    }
+
+    if (data && data.length > 0) {
+      return {
+        items: (data as DbProjectRow[]).map(mapRowToProject),
+        source: "supabase",
+      };
+    }
+
+    return { items: [], source: "supabase" };
+  } catch (err) {
+    console.warn("Unexpected Supabase error:", err);
+    return { items: PROJECTS, source: "fallback" };
+  }
+}
+
+export const ProjectsProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
+  const [projects, setProjects] = useState<ProjectItem[]>(PROJECTS);
+  const [loading, setLoading] = useState<boolean>(isSupabaseConfigured);
+  const [source, setSource] = useState<"supabase" | "fallback">("fallback");
+
+  const refreshProjects = useCallback(async () => {
+    setLoading(true);
+    const result = await fetchProjectsFromSupabase();
+    setProjects(result.items);
+    setSource(result.source);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    if (!supabase) return;
+    let active = true;
+    fetchProjectsFromSupabase().then((result) => {
+      if (!active) return;
+      setProjects(result.items);
+      setSource(result.source);
+      setLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Top 7 projects only for the Hero 3D Carousel
+  const heroCarouselProjects = projects.slice(0, 7);
+
+  return (
+    <ProjectsContext.Provider
+      value={{
+        projects,
+        heroCarouselProjects,
+        loading,
+        source,
+        refreshProjects,
+      }}
+    >
+      {children}
+    </ProjectsContext.Provider>
+  );
+};
