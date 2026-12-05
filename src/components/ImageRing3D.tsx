@@ -252,7 +252,9 @@ export const ImageRing3D: React.FC<ImageRing3DProps> = ({
   const segAngle = arcAngle / curveSegments;
   const segAngleRad = (segAngle * Math.PI) / 180;
   const segWidth =
-    radius <= 0 ? imageWidth / curveSegments : Math.max(1, 2 * radius * Math.sin(segAngleRad / 2) + 0.5);
+    radius <= 0
+      ? imageWidth / curveSegments
+      : Math.max(1, 2 * radius * Math.sin(segAngleRad / 2) + 2);
   const reflH = Math.max(0, imageHeight * reflectionHeight);
 
   return (
@@ -268,8 +270,9 @@ export const ImageRing3D: React.FC<ImageRing3DProps> = ({
         position: "relative",
         width: "100%",
         height: "100%",
-        overflow: "hidden",
+        overflow: "visible",
         perspective: `${perspective}px`,
+        perspectiveOrigin: "50% 50%",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -284,6 +287,7 @@ export const ImageRing3D: React.FC<ImageRing3DProps> = ({
           width: `${imageWidth}px`,
           height: `${imageHeight}px`,
           transform: "translateY(0px)",
+          transformStyle: "preserve-3d",
           willChange: "transform",
         }}
       >
@@ -294,6 +298,7 @@ export const ImageRing3D: React.FC<ImageRing3DProps> = ({
             height: `${imageHeight}px`,
             transform: `scale(${finalScale})`,
             transformOrigin: "center center",
+            transformStyle: "preserve-3d",
             opacity: ready ? 1 : 0,
           }}
         >

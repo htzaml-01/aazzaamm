@@ -79,8 +79,8 @@
   position: absolute;
   left: 0;
   right: 0;
-  height: 440px;
-  top: calc(54.625% - 220px);
+  height: 520px;
+  top: calc(54.625% - 260px);
   z-index: 1;
 }
 
