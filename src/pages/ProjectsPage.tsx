@@ -2,11 +2,10 @@ import React, { useEffect, useMemo, useState } from "react";
 import { FitText } from "../components/FitText";
 import { ProjectCard } from "../components/ProjectCard";
 import { CtaSection } from "../components/CtaSection";
-import { SERVICES } from "../data/projects";
 import { useProjects } from "../context/useProjects";
 
 export const ProjectsPage: React.FC = () => {
-  const { projects } = useProjects();
+  const { projects, categories } = useProjects();
   const [selectedService, setSelectedService] = useState<string>("All");
   const [isMobile, setIsMobile] = useState(
     typeof window !== "undefined" ? window.innerWidth < 810 : false
@@ -19,18 +18,22 @@ export const ProjectsPage: React.FC = () => {
   }, []);
 
   const filterTabs = useMemo(() => {
-    const dynamicServices = new Set<string>(SERVICES);
-    for (const p of projects) {
-      if (p.services[0]) dynamicServices.add(p.services[0]);
-      if (p.services[1]) dynamicServices.add(p.services[1]);
-    }
-    return ["All", ...Array.from(dynamicServices)];
-  }, [projects]);
+    const names = categories.map((c) => c.name);
+    return ["All", ...names];
+  }, [categories]);
+
+  const activeFilter = filterTabs.includes(selectedService)
+    ? selectedService
+    : "All";
 
   const filteredProjects = useMemo(() => {
-    if (selectedService === "All") return projects;
-    return projects.filter((p) => p.services.includes(selectedService));
-  }, [selectedService, projects]);
+    if (activeFilter === "All") return projects;
+    return projects.filter((p) =>
+      p.services.some(
+        (svc) => svc.trim().toLowerCase() === activeFilter.trim().toLowerCase()
+      )
+    );
+  }, [activeFilter, projects]);
 
   return (
     <div className="km-projects-page">
@@ -48,9 +51,13 @@ export const ProjectsPage: React.FC = () => {
             </div>
 
             <div className="km-projects-filter-wrap">
-              <div className="km-filter-bar" role="tablist" aria-label="Filter projects by service">
+              <div
+                className="km-filter-bar"
+                role="tablist"
+                aria-label="Filter projects by service"
+              >
                 {filterTabs.map((tab) => {
-                  const isActive = selectedService === tab;
+                  const isActive = activeFilter === tab;
                   return (
                     <button
                       key={tab}

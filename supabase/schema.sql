@@ -77,7 +77,32 @@ create policy "Allow public media access"
   using (bucket_id = 'project-media')
   with check (bucket_id = 'project-media');
 
--- 4. Seed initial 6 projects (won't overwrite existing rows)
+-- 4. Project filter categories (editable from /admin)
+create table if not exists public.services (
+  id uuid primary key default gen_random_uuid(),
+  name text unique not null,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now()
+);
+
+alter table public.services enable row level security;
+
+drop policy if exists "Allow public read/write services" on public.services;
+create policy "Allow public read/write services"
+  on public.services for all
+  to anon, authenticated
+  using (true)
+  with check (true);
+
+insert into public.services (name, sort_order) values
+  ('Frontend Engineering', 1),
+  ('Full-Stack Web', 2),
+  ('E-Commerce', 3),
+  ('UI Motion', 4),
+  ('Design Systems', 5)
+on conflict (name) do nothing;
+
+-- 5. Seed initial 6 projects (won't overwrite existing rows)
 insert into public.projects (
   slug, title, service_1, service_2, cover_image, role, client, project_type, overview, gallery, sort_order
 ) values

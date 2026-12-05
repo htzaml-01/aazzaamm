@@ -1,7 +1,11 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { PROJECTS, type ProjectItem } from "../data/projects";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
-import { ProjectsContext } from "./useProjects";
+import {
+  DEFAULT_CATEGORIES,
+  ProjectsContext,
+  type ServiceCategory,
+} from "./useProjects";
 
 export interface DbProjectRow {
   id: string;
@@ -16,6 +20,13 @@ export interface DbProjectRow {
   overview: string;
   project_url?: string | null;
   gallery: string[] | null;
+  sort_order: number;
+  created_at: string;
+}
+
+interface DbServiceRow {
+  id: string;
+  name: string;
   sort_order: number;
   created_at: string;
 }
@@ -37,6 +48,38 @@ function mapRowToProject(row: DbProjectRow): ProjectItem {
   };
 }
 
+async function fetchCategoriesFromSupabase(): Promise<{
+  categories: ServiceCategory[];
+  categoriesSource: "supabase" | "fallback";
+}> {
+  if (!supabase) {
+    return { categories: DEFAULT_CATEGORIES, categoriesSource: "fallback" };
+  }
+
+  try {
+    const { data, error } = await supabase
+      .from("services")
+      .select("id, name, sort_order, created_at")
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true });
+
+    if (error) {
+      return { categories: DEFAULT_CATEGORIES, categoriesSource: "fallback" };
+    }
+
+    return {
+      categories: (data as DbServiceRow[]).map((row) => ({
+        id: row.id,
+        name: row.name,
+        sortOrder: row.sort_order,
+      })),
+      categoriesSource: "supabase",
+    };
+  } catch {
+    return { categories: DEFAULT_CATEGORIES, categoriesSource: "fallback" };
+  }
+}
+
 async function fetchProjectsFromSupabase(): Promise<{
   items: ProjectItem[];
   source: "supabase" | "fallback";
@@ -56,7 +99,6 @@ async function fetchProjectsFromSupabase(): Promise<{
       .order("created_at", { ascending: false });
 
     if (error) {
-      // Retry without project_url in case schema.sql wasn't re-run after adding project_url
       if (error.message.toLowerCase().includes("project_url")) {
         const legacy = await supabase
           .from("projects")
@@ -100,31 +142,48 @@ async function fetchProjectsFromSupabase(): Promise<{
   }
 }
 
+async function fetchAllFromSupabase() {
+  const [projRes, catRes] = await Promise.all([
+    fetchProjectsFromSupabase(),
+    fetchCategoriesFromSupabase(),
+  ]);
+  return { ...projRes, ...catRes };
+}
+
 export const ProjectsProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const [projects, setProjects] = useState<ProjectItem[]>(PROJECTS);
+  const [categories, setCategories] =
+    useState<ServiceCategory[]>(DEFAULT_CATEGORIES);
+  const [categoriesSource, setCategoriesSource] = useState<
+    "supabase" | "fallback"
+  >("fallback");
   const [loading, setLoading] = useState<boolean>(isSupabaseConfigured);
   const [source, setSource] = useState<"supabase" | "fallback">("fallback");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const refreshProjects = useCallback(async () => {
     setLoading(true);
-    const result = await fetchProjectsFromSupabase();
+    const result = await fetchAllFromSupabase();
     setProjects(result.items);
     setSource(result.source);
     setErrorMessage(result.errorMessage);
+    setCategories(result.categories);
+    setCategoriesSource(result.categoriesSource);
     setLoading(false);
   }, []);
 
   useEffect(() => {
     if (!supabase) return;
     let active = true;
-    fetchProjectsFromSupabase().then((result) => {
+    fetchAllFromSupabase().then((result) => {
       if (!active) return;
       setProjects(result.items);
       setSource(result.source);
       setErrorMessage(result.errorMessage);
+      setCategories(result.categories);
+      setCategoriesSource(result.categoriesSource);
       setLoading(false);
     });
     return () => {
@@ -140,6 +199,8 @@ export const ProjectsProvider: React.FC<{ children: React.ReactNode }> = ({
       value={{
         projects,
         heroCarouselProjects,
+        categories,
+        categoriesSource,
         loading,
         source,
         errorMessage,

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { isSupabaseConfigured, supabase } from "../lib/supabase";
-import { useProjects } from "../context/useProjects";
+import { useProjects, type ServiceCategory } from "../context/useProjects";
 import { SERVICES, type ProjectItem } from "../data/projects";
 
 interface FormState {
@@ -63,8 +63,15 @@ function createEmptyForm(nextOrder: number): FormState {
 }
 
 export const AdminPage: React.FC = () => {
-  const { projects, loading, source, errorMessage, refreshProjects } =
-    useProjects();
+  const {
+    projects,
+    categories,
+    categoriesSource,
+    loading,
+    source,
+    errorMessage,
+    refreshProjects,
+  } = useProjects();
 
   // CRUD state
   const minSortOrder =
@@ -77,6 +84,9 @@ export const AdminPage: React.FC = () => {
   const [saving, setSaving] = useState(false);
   const [uploadingCover, setUploadingCover] = useState(false);
   const [uploadingGallery, setUploadingGallery] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState("");
+  const [editingCatId, setEditingCatId] = useState<string | null>(null);
+  const [editingCatName, setEditingCatName] = useState("");
   const [statusMsg, setStatusMsg] = useState<{
     type: "ok" | "error";
     text: string;
@@ -302,6 +312,116 @@ export const AdminPage: React.FC = () => {
     setGalleryUrlInput("");
   };
 
+  const handleAddCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!supabase) return;
+    const name = newCategoryName.trim();
+    if (!name) return;
+    if (categoriesSource !== "supabase") {
+      setStatusMsg({
+        type: "error",
+        text: "Tabel services belum ada di Supabase. Jalankan ulang supabase/schema.sql di SQL Editor lalu klik Refresh.",
+      });
+      return;
+    }
+
+    const nextOrder =
+      categories.length > 0
+        ? Math.max(...categories.map((c) => c.sortOrder)) + 1
+        : 1;
+    const { error } = await supabase
+      .from("services")
+      .insert({ name, sort_order: nextOrder });
+
+    if (error) {
+      setStatusMsg({ type: "error", text: error.message });
+      return;
+    }
+    setNewCategoryName("");
+    setStatusMsg({ type: "ok", text: `Filter "${name}" ditambahkan.` });
+    await refreshProjects();
+  };
+
+  const handleRenameCategory = async (cat: ServiceCategory) => {
+    if (!supabase) return;
+    const nextName = editingCatName.trim();
+    if (!nextName || !isUuid(cat.id)) {
+      setEditingCatId(null);
+      return;
+    }
+    if (nextName === cat.name) {
+      setEditingCatId(null);
+      return;
+    }
+
+    const { error } = await supabase
+      .from("services")
+      .update({ name: nextName })
+      .eq("id", cat.id);
+    if (error) {
+      setStatusMsg({ type: "error", text: error.message });
+      return;
+    }
+
+    // Keep matching project service tags in sync
+    await Promise.all([
+      supabase
+        .from("projects")
+        .update({ service_1: nextName })
+        .eq("service_1", cat.name),
+      supabase
+        .from("projects")
+        .update({ service_2: nextName })
+        .eq("service_2", cat.name),
+    ]);
+
+    setEditingCatId(null);
+    setStatusMsg({
+      type: "ok",
+      text: `Filter "${cat.name}" diubah menjadi "${nextName}".`,
+    });
+    await refreshProjects();
+  };
+
+  const handleDeleteCategory = async (cat: ServiceCategory) => {
+    if (!supabase) return;
+    if (!isUuid(cat.id)) {
+      setStatusMsg({
+        type: "error",
+        text: "Tabel services belum ada di Supabase. Jalankan ulang supabase/schema.sql di SQL Editor.",
+      });
+      return;
+    }
+    if (!window.confirm(`Hapus filter "${cat.name}"?`)) return;
+    const { error } = await supabase.from("services").delete().eq("id", cat.id);
+    if (error) {
+      setStatusMsg({ type: "error", text: error.message });
+      return;
+    }
+    setStatusMsg({ type: "ok", text: `Filter "${cat.name}" dihapus.` });
+    await refreshProjects();
+  };
+
+  const handleSwapCategory = async (index: number, direction: -1 | 1) => {
+    if (!supabase) return;
+    const targetIdx = index + direction;
+    if (targetIdx < 0 || targetIdx >= categories.length) return;
+    const current = categories[index];
+    const target = categories[targetIdx];
+    if (!isUuid(current.id) || !isUuid(target.id)) return;
+
+    const nextA =
+      current.sortOrder === target.sortOrder ? targetIdx + 1 : target.sortOrder;
+    const nextB =
+      current.sortOrder === target.sortOrder ? index + 1 : current.sortOrder;
+
+    await Promise.all([
+      supabase.from("services").update({ sort_order: nextA }).eq("id", current.id),
+      supabase.from("services").update({ sort_order: nextB }).eq("id", target.id),
+    ]);
+    await refreshProjects();
+  };
+
   return (
     <div className="km-admin-page">
       <div className="km-admin-container">
@@ -508,8 +628,8 @@ export const AdminPage: React.FC = () => {
 
                 <form className="km-admin-form" onSubmit={handleSave}>
                   <datalist id="km-services-list">
-                    {SERVICES.map((svc) => (
-                      <option key={svc} value={svc} />
+                    {categories.map((cat) => (
+                      <option key={cat.id} value={cat.name} />
                     ))}
                   </datalist>
 
@@ -795,6 +915,138 @@ export const AdminPage: React.FC = () => {
                 </form>
               </section>
             </div>
+
+            {/* FILTER CATEGORIES MANAGER */}
+            <section className="km-admin-panel">
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: 12,
+                }}
+              >
+                <div>
+                  <h2 className="km-admin-panel-title">
+                    Filter Categories (/projects)
+                  </h2>
+                  <p style={{ fontSize: 13, opacity: 0.7, marginTop: 4 }}>
+                    Sumber filter:{" "}
+                    <strong>{categoriesSource.toUpperCase()}</strong>. Ubah,
+                    tambah, urutkan, atau hapus kategori filter yang tampil di
+                    halaman /projects.
+                  </p>
+                </div>
+
+                <form
+                  onSubmit={handleAddCategory}
+                  style={{ display: "flex", gap: 8, flexWrap: "wrap" }}
+                >
+                  <input
+                    className="km-admin-input"
+                    style={{ width: 240 }}
+                    value={newCategoryName}
+                    onChange={(e) => setNewCategoryName(e.target.value)}
+                    placeholder="Nama filter baru (mis. SaaS)"
+                  />
+                  <button type="submit" className="km-admin-btn km-admin-btn--sm">
+                    + Add Filter
+                  </button>
+                </form>
+              </div>
+
+              <div className="km-admin-list">
+                {categories.map((cat, idx) => (
+                  <div key={cat.id} className="km-admin-item">
+                    <div className="km-admin-item-info">
+                      {editingCatId === cat.id ? (
+                        <input
+                          className="km-admin-input"
+                          value={editingCatName}
+                          onChange={(e) => setEditingCatName(e.target.value)}
+                          autoFocus
+                        />
+                      ) : (
+                        <div className="km-admin-item-top">
+                          <span
+                            style={{
+                              fontSize: 12,
+                              fontWeight: 700,
+                              opacity: 0.6,
+                            }}
+                          >
+                            #{idx + 1}
+                          </span>
+                          <strong style={{ fontSize: 15 }}>{cat.name}</strong>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="km-admin-item-actions">
+                      {editingCatId === cat.id ? (
+                        <>
+                          <button
+                            type="button"
+                            className="km-admin-btn km-admin-btn--sm"
+                            onClick={() => void handleRenameCategory(cat)}
+                          >
+                            Save
+                          </button>
+                          <button
+                            type="button"
+                            className="km-admin-btn km-admin-btn--ghost km-admin-btn--sm"
+                            onClick={() => setEditingCatId(null)}
+                          >
+                            Cancel
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            type="button"
+                            className="km-admin-btn km-admin-btn--ghost km-admin-btn--sm"
+                            disabled={idx === 0 || !isUuid(cat.id)}
+                            onClick={() => void handleSwapCategory(idx, -1)}
+                          >
+                            ↑
+                          </button>
+                          <button
+                            type="button"
+                            className="km-admin-btn km-admin-btn--ghost km-admin-btn--sm"
+                            disabled={
+                              idx === categories.length - 1 || !isUuid(cat.id)
+                            }
+                            onClick={() => void handleSwapCategory(idx, 1)}
+                          >
+                            ↓
+                          </button>
+                          <button
+                            type="button"
+                            className="km-admin-btn km-admin-btn--ghost km-admin-btn--sm"
+                            disabled={!isUuid(cat.id)}
+                            onClick={() => {
+                              setEditingCatId(cat.id);
+                              setEditingCatName(cat.name);
+                            }}
+                          >
+                            Rename
+                          </button>
+                          <button
+                            type="button"
+                            className="km-admin-btn km-admin-btn--danger km-admin-btn--sm"
+                            disabled={!isUuid(cat.id)}
+                            onClick={() => void handleDeleteCategory(cat)}
+                          >
+                            Delete
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
           </>
         )}
       </div>
