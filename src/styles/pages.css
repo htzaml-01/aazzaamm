@@ -180,6 +180,16 @@
 }
 
 @media (max-width: 809.98px) {
+  .km-hero {
+    min-height: 100svh;
+    padding: 72px 12px 0 12px;
+  }
+  .km-hero-container {
+    height: auto;
+    min-height: calc(100svh - 72px);
+    gap: 20px;
+    overflow: visible;
+  }
   .km-hero-spacer,
   .km-about-helper {
     display: none;
@@ -187,7 +197,7 @@
   .km-hero-bottom {
     flex-direction: column;
     align-items: flex-start;
-    padding: 0 0 94px 0;
+    padding: 0 0 28px 0;
   }
   .km-hero-intro {
     flex: none;
@@ -197,11 +207,16 @@
     flex: none;
     width: 100%;
   }
-  .km-hero-ring {
-    height: 354px;
-    left: -93px;
-    right: -93px;
-    top: calc(54.62% - 177px);
+  .km-hero-ring,
+  .km-hero-ring--mobile {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    width: calc(100% + 140px);
+    margin: 0 -70px;
+    height: 245px;
+    flex-shrink: 0;
   }
   .km-projects-section {
     gap: 40px;

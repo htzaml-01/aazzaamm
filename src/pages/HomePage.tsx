@@ -27,6 +27,21 @@ export const HomePage: React.FC = () => {
 
   const ease = [0.5, 0, 0.09, 1.02] as const;
 
+  const ringImages = heroCarouselProjects.map((p) => {
+    const rawUrl = (p.projectUrl || "").trim();
+    const externalHref = rawUrl
+      ? /^https?:\/\//i.test(rawUrl) || rawUrl.startsWith("/")
+        ? rawUrl
+        : `https://${rawUrl}`
+      : "";
+    return {
+      src: p.coverImage,
+      alt: p.title,
+      href: externalHref || undefined,
+      external: Boolean(externalHref),
+    };
+  });
+
   return (
     <div className="km-home">
       {showPreloader && (
@@ -54,6 +69,12 @@ export const HomePage: React.FC = () => {
                 {isMobile ? "Azzam \nDaniswara" : "Azzam Daniswara"}
               </FitText>
             </motion.div>
+
+            {isMobile && (
+              <div className="km-hero-ring km-hero-ring--mobile">
+                <ImageRing3D isMobile images={ringImages} />
+              </div>
+            )}
 
             <div className="km-hero-bottom">
               <motion.p
@@ -87,25 +108,11 @@ export const HomePage: React.FC = () => {
             </div>
           </div>
 
-          <div className="km-hero-ring">
-            <ImageRing3D
-              isMobile={isMobile}
-              images={heroCarouselProjects.map((p) => {
-                const rawUrl = (p.projectUrl || "").trim();
-                const externalHref = rawUrl
-                  ? /^https?:\/\//i.test(rawUrl) || rawUrl.startsWith("/")
-                    ? rawUrl
-                    : `https://${rawUrl}`
-                  : "";
-                return {
-                  src: p.coverImage,
-                  alt: p.title,
-                  href: externalHref || undefined,
-                  external: Boolean(externalHref),
-                };
-              })}
-            />
-          </div>
+          {!isMobile && (
+            <div className="km-hero-ring">
+              <ImageRing3D isMobile={false} images={ringImages} />
+            </div>
+          )}
         </section>
 
         {/* SELECTED PROJECTS */}
