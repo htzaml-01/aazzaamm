@@ -84,10 +84,20 @@ export const HomePage: React.FC = () => {
           <div className="km-hero-ring">
             <ImageRing3D
               isMobile={isMobile}
-              images={heroCarouselProjects.map((p) => ({
-                src: p.coverImage,
-                alt: p.title,
-              }))}
+              images={heroCarouselProjects.map((p) => {
+                const rawUrl = (p.projectUrl || "").trim();
+                const externalHref = rawUrl
+                  ? /^https?:\/\//i.test(rawUrl) || rawUrl.startsWith("/")
+                    ? rawUrl
+                    : `https://${rawUrl}`
+                  : "";
+                return {
+                  src: p.coverImage,
+                  alt: p.title,
+                  href: externalHref || `/projects/${p.slug}`,
+                  external: Boolean(externalHref),
+                };
+              })}
             />
           </div>
         </section>

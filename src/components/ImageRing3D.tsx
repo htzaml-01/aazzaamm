@@ -1,9 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { HERO_RING_IMAGES } from "../data/projects";
 
 export interface RingImageItem {
   src: string;
   alt: string;
+  href?: string;
+  external?: boolean;
 }
 
 interface ImageRing3DProps {
@@ -15,6 +18,7 @@ export const ImageRing3D: React.FC<ImageRing3DProps> = ({
   isMobile = false,
   images = HERO_RING_IMAGES,
 }) => {
+  const navigate = useNavigate();
   const containerRef = useRef<HTMLDivElement>(null);
   const parallaxRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
@@ -28,6 +32,9 @@ export const ImageRing3D: React.FC<ImageRing3DProps> = ({
   const startScrollYRef = useRef(0);
   const draggingRef = useRef(false);
   const pointerIdRef = useRef<number | null>(null);
+  const startClientPosRef = useRef({ x: 0, y: 0 });
+  const movedRef = useRef(false);
+  const clickedCardRef = useRef<RingImageItem | null>(null);
   const lastClientXRef = useRef(0);
   const targetAngleRef = useRef(0);
   const reducedMotionRef = useRef(false);
@@ -195,6 +202,8 @@ export const ImageRing3D: React.FC<ImageRing3DProps> = ({
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     draggingRef.current = true;
     pointerIdRef.current = e.pointerId;
+    startClientPosRef.current = { x: e.clientX, y: e.clientY };
+    movedRef.current = false;
     lastClientXRef.current = e.clientX;
     velRef.current = 0;
     targetAngleRef.current = angleRef.current;
@@ -204,6 +213,14 @@ export const ImageRing3D: React.FC<ImageRing3DProps> = ({
 
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!draggingRef.current || pointerIdRef.current !== e.pointerId) return;
+    if (
+      Math.hypot(
+        e.clientX - startClientPosRef.current.x,
+        e.clientY - startClientPosRef.current.y
+      ) > 6
+    ) {
+      movedRef.current = true;
+    }
     const dx = (e.clientX - lastClientXRef.current) * dragSensitivity;
     targetAngleRef.current += dx;
     lastClientXRef.current = e.clientX;
@@ -211,10 +228,20 @@ export const ImageRing3D: React.FC<ImageRing3DProps> = ({
 
   const onPointerUpOrCancel = (e: React.PointerEvent<HTMLDivElement>) => {
     if (pointerIdRef.current !== e.pointerId) return;
+    const tappedItem = !movedRef.current ? clickedCardRef.current : null;
+    clickedCardRef.current = null;
     draggingRef.current = false;
     pointerIdRef.current = null;
     e.currentTarget.releasePointerCapture?.(e.pointerId);
     setIsDragging(false);
+
+    if (e.type === "pointerup" && tappedItem?.href) {
+      if (tappedItem.external) {
+        window.open(tappedItem.href, "_blank", "noopener,noreferrer");
+      } else {
+        navigate(tappedItem.href);
+      }
+    }
   };
 
   const cardAngle = images.length > 0 ? 360 / images.length : 0;
@@ -300,6 +327,9 @@ export const ImageRing3D: React.FC<ImageRing3DProps> = ({
                       key={`${img.src}-${cardIdx}-${segIdx}`}
                       ref={(el) => {
                         sliceRefs.current[refIdx] = { el, baseAngle: segDeg };
+                      }}
+                      onPointerDown={() => {
+                        clickedCardRef.current = img;
                       }}
                       style={{
                         position: "absolute",
