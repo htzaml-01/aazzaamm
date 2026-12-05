@@ -45,7 +45,10 @@ create trigger trg_projects_updated_at
   before update on public.projects
   for each row execute function public.handle_projects_updated_at();
 
--- 2. Row Level Security (RLS) - Open access for passwordless /admin
+-- 2. Grants + Row Level Security (RLS) - Open access for passwordless /admin
+grant usage on schema public to anon, authenticated;
+grant all privileges on table public.projects to anon, authenticated;
+
 alter table public.projects enable row level security;
 
 drop policy if exists "Public can view projects" on public.projects;
@@ -84,6 +87,8 @@ create table if not exists public.services (
   sort_order integer not null default 0,
   created_at timestamptz not null default now()
 );
+
+grant all privileges on table public.services to anon, authenticated;
 
 alter table public.services enable row level security;
 

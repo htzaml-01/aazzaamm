@@ -557,14 +557,6 @@ export const AdminPage: React.FC = () => {
                   </button>
                 </div>
 
-                {categoriesError && (
-                <div className="km-admin-msg km-admin-msg--error">
-                  <strong>Supabase Services Error:</strong> {categoriesError} —
-                  Jalankan isi terbaru <code>supabase/schema.sql</code> di
-                  Supabase SQL Editor lalu klik Refresh.
-                </div>
-              )}
-
               <div className="km-admin-list">
                   {projects.map((item, idx) => {
                     const inCarousel = idx < 7;
