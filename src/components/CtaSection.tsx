@@ -68,7 +68,7 @@ export const CtaSection: React.FC = () => {
           <SwapLink text="X" href="https://x.com/" newTab />
           <SwapLink
             text="LinkedIn"
-            href="https://www.linkedin.com/jobs/"
+            href="https://www.linkedin.com/in/azzam-anindita-daniswara-436699454/"
             newTab
           />
         </div>
