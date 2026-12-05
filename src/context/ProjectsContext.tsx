@@ -40,9 +40,10 @@ function mapRowToProject(row: DbProjectRow): ProjectItem {
 async function fetchProjectsFromSupabase(): Promise<{
   items: ProjectItem[];
   source: "supabase" | "fallback";
+  errorMessage: string | null;
 }> {
   if (!supabase) {
-    return { items: PROJECTS, source: "fallback" };
+    return { items: PROJECTS, source: "fallback", errorMessage: null };
   }
 
   try {
@@ -55,21 +56,47 @@ async function fetchProjectsFromSupabase(): Promise<{
       .order("created_at", { ascending: false });
 
     if (error) {
+      // Retry without project_url in case schema.sql wasn't re-run after adding project_url
+      if (error.message.toLowerCase().includes("project_url")) {
+        const legacy = await supabase
+          .from("projects")
+          .select(
+            "id, slug, title, service_1, service_2, cover_image, role, client, project_type, overview, gallery, sort_order, created_at"
+          )
+          .order("sort_order", { ascending: true })
+          .order("created_at", { ascending: false });
+
+        if (!legacy.error && legacy.data) {
+          return {
+            items: (legacy.data as DbProjectRow[]).map(mapRowToProject),
+            source: "supabase",
+            errorMessage:
+              "Kolom project_url belum ada di tabel Supabase. Jalankan ulang supabase/schema.sql di SQL Editor.",
+          };
+        }
+      }
+
       console.warn("Supabase fetch projects error:", error.message);
-      return { items: PROJECTS, source: "fallback" };
+      return {
+        items: PROJECTS,
+        source: "fallback",
+        errorMessage: error.message,
+      };
     }
 
     if (data && data.length > 0) {
       return {
         items: (data as DbProjectRow[]).map(mapRowToProject),
         source: "supabase",
+        errorMessage: null,
       };
     }
 
-    return { items: [], source: "supabase" };
+    return { items: [], source: "supabase", errorMessage: null };
   } catch (err) {
-    console.warn("Unexpected Supabase error:", err);
-    return { items: PROJECTS, source: "fallback" };
+    const msg = err instanceof Error ? err.message : String(err);
+    console.warn("Unexpected Supabase error:", msg);
+    return { items: PROJECTS, source: "fallback", errorMessage: msg };
   }
 }
 
@@ -79,12 +106,14 @@ export const ProjectsProvider: React.FC<{ children: React.ReactNode }> = ({
   const [projects, setProjects] = useState<ProjectItem[]>(PROJECTS);
   const [loading, setLoading] = useState<boolean>(isSupabaseConfigured);
   const [source, setSource] = useState<"supabase" | "fallback">("fallback");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const refreshProjects = useCallback(async () => {
     setLoading(true);
     const result = await fetchProjectsFromSupabase();
     setProjects(result.items);
     setSource(result.source);
+    setErrorMessage(result.errorMessage);
     setLoading(false);
   }, []);
 
@@ -95,6 +124,7 @@ export const ProjectsProvider: React.FC<{ children: React.ReactNode }> = ({
       if (!active) return;
       setProjects(result.items);
       setSource(result.source);
+      setErrorMessage(result.errorMessage);
       setLoading(false);
     });
     return () => {
@@ -112,6 +142,7 @@ export const ProjectsProvider: React.FC<{ children: React.ReactNode }> = ({
         heroCarouselProjects,
         loading,
         source,
+        errorMessage,
         refreshProjects,
       }}
     >

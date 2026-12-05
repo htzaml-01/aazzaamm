@@ -6,6 +6,7 @@ export interface ProjectsContextValue {
   heroCarouselProjects: ProjectItem[];
   loading: boolean;
   source: "supabase" | "fallback";
+  errorMessage: string | null;
   refreshProjects: () => Promise<void>;
 }
 
@@ -14,6 +15,7 @@ export const ProjectsContext = createContext<ProjectsContextValue>({
   heroCarouselProjects: PROJECTS.slice(0, 7),
   loading: false,
   source: "fallback",
+  errorMessage: null,
   refreshProjects: async () => {},
 });
 

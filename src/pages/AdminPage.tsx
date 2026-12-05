@@ -29,6 +29,22 @@ function slugify(value: string): string {
     .replace(/-+/g, "-");
 }
 
+function getErrorMessage(err: unknown, fallback: string): string {
+  if (err instanceof Error && err.message) return err.message;
+  if (err && typeof err === "object" && "message" in err) {
+    const msg = (err as { message?: unknown }).message;
+    if (typeof msg === "string" && msg.trim()) return msg;
+  }
+  return fallback;
+}
+
+function isUuid(id?: string): boolean {
+  if (!id) return false;
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+    id
+  );
+}
+
 function createEmptyForm(nextOrder: number): FormState {
   return {
     title: "",
@@ -47,7 +63,8 @@ function createEmptyForm(nextOrder: number): FormState {
 }
 
 export const AdminPage: React.FC = () => {
-  const { projects, loading, source, refreshProjects } = useProjects();
+  const { projects, loading, source, errorMessage, refreshProjects } =
+    useProjects();
 
   // CRUD state
   const minSortOrder =
@@ -115,7 +132,7 @@ export const AdminPage: React.FC = () => {
     } catch (err) {
       setStatusMsg({
         type: "error",
-        text: err instanceof Error ? err.message : "Failed to upload cover.",
+        text: getErrorMessage(err, "Failed to upload cover."),
       });
     } finally {
       setUploadingCover(false);
@@ -138,7 +155,7 @@ export const AdminPage: React.FC = () => {
     } catch (err) {
       setStatusMsg({
         type: "error",
-        text: err instanceof Error ? err.message : "Failed to upload gallery.",
+        text: getErrorMessage(err, "Failed to upload gallery."),
       });
     } finally {
       setUploadingGallery(false);
@@ -177,6 +194,12 @@ export const AdminPage: React.FC = () => {
     };
 
     try {
+      if (form.id && !isUuid(form.id)) {
+        throw new Error(
+          "Data masih menggunakan FALLBACK (belum terhubung ke tabel Supabase). Pastikan supabase/schema.sql sudah dijalankan di Supabase SQL Editor lalu klik Refresh."
+        );
+      }
+
       if (form.id) {
         const { error } = await supabase
           .from("projects")
@@ -198,7 +221,7 @@ export const AdminPage: React.FC = () => {
     } catch (err) {
       setStatusMsg({
         type: "error",
-        text: err instanceof Error ? err.message : "Failed to save project.",
+        text: getErrorMessage(err, "Failed to save project."),
       });
     } finally {
       setSaving(false);
@@ -207,6 +230,13 @@ export const AdminPage: React.FC = () => {
 
   const handleDelete = async (item: ProjectItem) => {
     if (!supabase) return;
+    if (!isUuid(item.id)) {
+      setStatusMsg({
+        type: "error",
+        text: "Data masih FALLBACK (belum terhubung ke Supabase). Jalankan supabase/schema.sql di SQL Editor lalu klik Refresh.",
+      });
+      return;
+    }
     if (!window.confirm(`Delete "${item.title}"?`)) return;
     setStatusMsg(null);
     const { error } = await supabase.from("projects").delete().eq("id", item.id);
@@ -228,6 +258,13 @@ export const AdminPage: React.FC = () => {
 
     const current = projects[index];
     const target = projects[targetIndex];
+    if (!isUuid(current.id) || !isUuid(target.id)) {
+      setStatusMsg({
+        type: "error",
+        text: "Data masih FALLBACK (belum terhubung ke Supabase). Jalankan supabase/schema.sql di SQL Editor lalu klik Refresh.",
+      });
+      return;
+    }
     const currentOrder = current.sortOrder ?? index + 1;
     const targetOrder = target.sortOrder ?? targetIndex + 1;
 
@@ -318,6 +355,12 @@ export const AdminPage: React.FC = () => {
                 halaman /projects.
               </p>
             </div>
+
+            {errorMessage && (
+              <div className="km-admin-msg km-admin-msg--error">
+                <strong>Supabase Error:</strong> {errorMessage}
+              </div>
+            )}
 
             {statusMsg && (
               <div
