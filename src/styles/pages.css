@@ -595,3 +595,453 @@
     width: 100%;
   }
 }
+
+/* =========================================================
+   SHARED SUBPAGE HEADER & HOME ABOUT ACTIONS
+   ========================================================= */
+.km-about-home-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  width: 100%;
+}
+
+.km-subpage-meta-bar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ink-subtle);
+}
+
+.km-meta-muted {
+  opacity: 0.65;
+}
+
+.km-subpage-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 36px;
+  width: 100%;
+  padding: 110px 12px 96px 12px;
+}
+
+/* =========================================================
+   ABOUT PAGE (/about)
+   ========================================================= */
+.km-about-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  background-color: var(--bg-cream);
+  width: 100%;
+  overflow: clip;
+}
+
+.km-about-page-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+  gap: 48px;
+  width: 100%;
+  align-items: start;
+  padding-top: 12px;
+}
+
+.km-about-page-portrait-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.km-about-page-portrait {
+  width: 100%;
+  aspect-ratio: 0.8545454545454545 / 1;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  border-radius: 4px;
+  mix-blend-mode: multiply;
+}
+
+.km-about-portrait-caption {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ink-subtle);
+}
+
+.km-about-page-bio-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 32px;
+  width: 100%;
+}
+
+.km-about-lead {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 46px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.08em;
+  color: var(--ink);
+}
+
+.km-about-page-paras {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
+.km-about-page-para {
+  max-width: 680px;
+  opacity: 0.72;
+}
+
+.km-about-page-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  width: 100%;
+  padding-top: 12px;
+}
+
+.km-about-page-action-item {
+  width: 100%;
+}
+
+.km-editorial-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 44px;
+  width: 100%;
+  padding: 96px 12px;
+}
+
+.km-editorial-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+}
+
+.km-ledger-list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border-top: 1px solid var(--ink-subtle);
+}
+
+.km-ledger-row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 24px;
+  align-items: start;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--ink-subtle);
+}
+
+.km-ledger-title-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.km-ledger-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.15em;
+  color: var(--ink);
+}
+
+.km-ledger-desc {
+  opacity: 0.72;
+}
+
+.km-principles-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  width: 100%;
+}
+
+.km-principle-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 20px;
+  border-top: 1px solid var(--ink-subtle);
+}
+
+.km-principle-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.15em;
+  color: var(--ink);
+}
+
+.km-principle-body {
+  opacity: 0.72;
+}
+
+.km-spec-table {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border-top: 1px solid var(--ink-subtle);
+}
+
+.km-spec-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 0.55fr) minmax(0, 1.45fr);
+  gap: 24px;
+  align-items: baseline;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--ink-subtle);
+}
+
+.km-spec-value {
+  opacity: 0.85;
+}
+
+/* =========================================================
+   CONTACT PAGE (/contact)
+   ========================================================= */
+.km-contact-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  background-color: var(--bg-projects);
+  min-height: 100vh;
+  width: 100%;
+  overflow: clip;
+}
+
+.km-contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
+  gap: 48px;
+  width: 100%;
+  align-items: start;
+  padding-top: 12px;
+}
+
+.km-contact-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  width: 100%;
+}
+
+.km-contact-intro {
+  opacity: 0.85;
+}
+
+.km-contact-channels {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border-top: 1px solid var(--ink-subtle);
+}
+
+.km-contact-channel-row {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--ink-subtle);
+}
+
+.km-contact-email-wrap {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.km-contact-social-links {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.km-contact-link {
+  transition: opacity 0.2s ease;
+}
+
+.km-contact-link:hover {
+  opacity: 0.55;
+}
+
+.km-contact-note {
+  opacity: 0.7;
+}
+
+.km-contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  padding: 28px;
+  border: 1px solid var(--ink-subtle);
+  border-radius: 4px;
+  background-color: var(--bg-cream);
+}
+
+.km-contact-field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.km-contact-field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.km-contact-input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--ink-subtle);
+  border-radius: 2px;
+  background-color: transparent;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.4em;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.km-contact-input:focus {
+  border-color: var(--ink);
+}
+
+.km-contact-textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.km-contact-submit-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding-top: 8px;
+}
+
+.km-contact-submit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 24px;
+  background-color: var(--ink);
+  color: var(--cream);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.km-contact-submit-btn:hover {
+  opacity: 0.85;
+}
+
+.km-contact-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 20px;
+  border: 1px solid var(--ink-subtle);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.km-contact-secondary-btn:hover {
+  border-color: var(--ink);
+}
+
+@media (max-width: 1199.98px) and (min-width: 810px) {
+  .km-about-page-spread,
+  .km-contact-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
+  }
+  .km-ledger-row {
+    grid-template-columns: 52px minmax(0, 1fr);
+  }
+  .km-ledger-desc {
+    grid-column: 2;
+  }
+  .km-principles-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 809.98px) {
+  .km-about-home-actions,
+  .km-about-page-actions {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .km-subpage-hero {
+    gap: 28px;
+    padding: 88px 12px 64px 12px;
+  }
+  .km-about-page-spread,
+  .km-contact-grid,
+  .km-principles-grid,
+  .km-contact-field-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .km-about-lead {
+    font-size: 30px;
+  }
+  .km-editorial-section {
+    gap: 32px;
+    padding: 56px 12px;
+  }
+  .km-ledger-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 22px 0;
+  }
+  .km-ledger-title {
+    font-size: 26px;
+  }
+  .km-spec-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 14px 0;
+  }
+  .km-contact-form {
+    padding: 18px;
+  }
+}

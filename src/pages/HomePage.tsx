@@ -180,10 +180,15 @@ export const HomePage: React.FC = () => {
                 </motion.p>
               </div>
 
-              <div style={{ width: "100%" }}>
+              <div className="km-about-home-actions">
                 <ActionButton
                   label="Let's talk"
                   href="mailto:azzamdaniswara1207@gmail.com"
+                />
+                <ActionButton
+                  label="Full profile"
+                  href="/about"
+                  external={false}
                 />
               </div>
             </div>

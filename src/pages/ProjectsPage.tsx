@@ -40,6 +40,13 @@ export const ProjectsPage: React.FC = () => {
       <main className="km-main">
         <section className="km-projects-hero">
           <div className="km-projects-inner">
+            <div className="km-subpage-meta-bar">
+              <span className="preset-tag km-meta-muted">02 / ARCHIVE</span>
+              <span className="preset-tag km-meta-muted">
+                SHOWING {filteredProjects.length} OF {projects.length} WORKS
+              </span>
+            </div>
+
             <div style={{ width: "100%" }}>
               {isMobile ? (
                 <h1 className="preset-h2-section">Selected projects</h1>

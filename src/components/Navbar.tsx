@@ -7,18 +7,20 @@ interface NavbarProps {
 }
 
 const MENU_ITEMS = [
-  { num: "01", label: "Home", to: "/", hash: "" },
-  { num: "02", label: "Projects", to: "/projects", hash: "" },
-  { num: "03", label: "About", to: "/", hash: "#about-me" },
+  { num: "01", label: "Home", to: "/" },
+  { num: "02", label: "Projects", to: "/projects" },
+  { num: "03", label: "About", to: "/about" },
+  { num: "04", label: "Contact", to: "/contact" },
 ];
 
 const MenuLinkRow: React.FC<{
   num: string;
   label: string;
+  isActive: boolean;
   delay: number;
   isOpen: boolean;
   onSelect: () => void;
-}> = ({ num, label, delay, isOpen, onSelect }) => {
+}> = ({ num, label, isActive, delay, isOpen, onSelect }) => {
   const [hovered, setHovered] = useState(false);
 
   return (
@@ -36,7 +38,7 @@ const MenuLinkRow: React.FC<{
       onClick={onSelect}
     >
       <div className="km-menu-row-inner">
-        <span className="km-menu-num">{num}</span>
+        <span className="km-menu-num">{isActive ? `${num} ·` : num}</span>
         <div className="km-menu-swap">
           <motion.div
             animate={{ y: hovered ? "-50%" : "0%" }}
@@ -55,7 +57,7 @@ const MenuLinkRow: React.FC<{
   );
 };
 
-export const Navbar: React.FC<NavbarProps> = ({ onScrollToAbout }) => {
+export const Navbar: React.FC<NavbarProps> = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [menuHovered, setMenuHovered] = useState(false);
   const location = useLocation();
@@ -83,18 +85,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onScrollToAbout }) => {
     };
   }, [isOpen]);
 
-  const handleNavClick = (to: string, hash: string) => {
+  const handleNavClick = (to: string) => {
     setIsOpen(false);
-    if (hash === "#about-me") {
-      if (location.pathname === "/") {
-        setTimeout(() => {
-          onScrollToAbout?.();
-        }, 350);
-      } else {
-        navigate("/#about-me");
-      }
-      return;
-    }
     if (location.pathname === to) {
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
@@ -221,9 +213,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onScrollToAbout }) => {
               key={item.num}
               num={item.num}
               label={item.label}
+              isActive={
+                item.to === "/"
+                  ? location.pathname === "/"
+                  : location.pathname.startsWith(item.to)
+              }
               delay={0.45 + idx * 0.1}
               isOpen={isOpen}
-              onSelect={() => handleNavClick(item.to, item.hash)}
+              onSelect={() => handleNavClick(item.to)}
             />
           ))}
       </div>
