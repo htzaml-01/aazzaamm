@@ -67,6 +67,7 @@ export const AdminPage: React.FC = () => {
     projects,
     categories,
     categoriesSource,
+    categoriesError,
     loading,
     source,
     errorMessage,
@@ -344,8 +345,16 @@ export const AdminPage: React.FC = () => {
 
   const handleRenameCategory = async (cat: ServiceCategory) => {
     if (!supabase) return;
+    if (categoriesSource !== "supabase") {
+      setStatusMsg({
+        type: "error",
+        text: "Tabel services belum tersambung ke Supabase. Jalankan supabase/schema.sql di SQL Editor lalu klik Refresh.",
+      });
+      setEditingCatId(null);
+      return;
+    }
     const nextName = editingCatName.trim();
-    if (!nextName || !isUuid(cat.id)) {
+    if (!nextName) {
       setEditingCatId(null);
       return;
     }
@@ -354,12 +363,20 @@ export const AdminPage: React.FC = () => {
       return;
     }
 
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from("services")
       .update({ name: nextName })
-      .eq("id", cat.id);
+      .eq("id", cat.id)
+      .select("id");
     if (error) {
       setStatusMsg({ type: "error", text: error.message });
+      return;
+    }
+    if (!data || data.length === 0) {
+      setStatusMsg({
+        type: "error",
+        text: "Gagal mengubah filter (RLS policy memblokir update). Jalankan ulang supabase/schema.sql.",
+      });
       return;
     }
 
@@ -385,17 +402,27 @@ export const AdminPage: React.FC = () => {
 
   const handleDeleteCategory = async (cat: ServiceCategory) => {
     if (!supabase) return;
-    if (!isUuid(cat.id)) {
+    if (categoriesSource !== "supabase") {
       setStatusMsg({
         type: "error",
-        text: "Tabel services belum ada di Supabase. Jalankan ulang supabase/schema.sql di SQL Editor.",
+        text: "Tabel services belum tersambung ke Supabase. Jalankan supabase/schema.sql di SQL Editor lalu klik Refresh.",
       });
       return;
     }
-    if (!window.confirm(`Hapus filter "${cat.name}"?`)) return;
-    const { error } = await supabase.from("services").delete().eq("id", cat.id);
+    const { data, error } = await supabase
+      .from("services")
+      .delete()
+      .eq("id", cat.id)
+      .select("id");
     if (error) {
       setStatusMsg({ type: "error", text: error.message });
+      return;
+    }
+    if (!data || data.length === 0) {
+      setStatusMsg({
+        type: "error",
+        text: "Gagal menghapus filter (tidak ada row terhapus / RLS memblokir delete). Jalankan ulang supabase/schema.sql.",
+      });
       return;
     }
     setStatusMsg({ type: "ok", text: `Filter "${cat.name}" dihapus.` });
@@ -404,21 +431,34 @@ export const AdminPage: React.FC = () => {
 
   const handleSwapCategory = async (index: number, direction: -1 | 1) => {
     if (!supabase) return;
+    if (categoriesSource !== "supabase") {
+      setStatusMsg({
+        type: "error",
+        text: "Tabel services belum tersambung ke Supabase. Jalankan supabase/schema.sql di SQL Editor lalu klik Refresh.",
+      });
+      return;
+    }
     const targetIdx = index + direction;
     if (targetIdx < 0 || targetIdx >= categories.length) return;
     const current = categories[index];
     const target = categories[targetIdx];
-    if (!isUuid(current.id) || !isUuid(target.id)) return;
 
     const nextA =
       current.sortOrder === target.sortOrder ? targetIdx + 1 : target.sortOrder;
     const nextB =
       current.sortOrder === target.sortOrder ? index + 1 : current.sortOrder;
 
-    await Promise.all([
+    const [resA, resB] = await Promise.all([
       supabase.from("services").update({ sort_order: nextA }).eq("id", current.id),
       supabase.from("services").update({ sort_order: nextB }).eq("id", target.id),
     ]);
+    if (resA.error || resB.error) {
+      setStatusMsg({
+        type: "error",
+        text: resA.error?.message || resB.error?.message || "Reorder gagal.",
+      });
+      return;
+    }
     await refreshProjects();
   };
 
@@ -517,7 +557,15 @@ export const AdminPage: React.FC = () => {
                   </button>
                 </div>
 
-                <div className="km-admin-list">
+                {categoriesError && (
+                <div className="km-admin-msg km-admin-msg--error">
+                  <strong>Supabase Services Error:</strong> {categoriesError} —
+                  Jalankan isi terbaru <code>supabase/schema.sql</code> di
+                  Supabase SQL Editor lalu klik Refresh.
+                </div>
+              )}
+
+              <div className="km-admin-list">
                   {projects.map((item, idx) => {
                     const inCarousel = idx < 7;
                     return (
@@ -956,6 +1004,14 @@ export const AdminPage: React.FC = () => {
                 </form>
               </div>
 
+              {categoriesError && (
+                <div className="km-admin-msg km-admin-msg--error">
+                  <strong>Supabase Services Error:</strong> {categoriesError} —
+                  Jalankan isi terbaru <code>supabase/schema.sql</code> di
+                  Supabase SQL Editor lalu klik Refresh.
+                </div>
+              )}
+
               <div className="km-admin-list">
                 {categories.map((cat, idx) => (
                   <div key={cat.id} className="km-admin-item">
@@ -1006,7 +1062,7 @@ export const AdminPage: React.FC = () => {
                           <button
                             type="button"
                             className="km-admin-btn km-admin-btn--ghost km-admin-btn--sm"
-                            disabled={idx === 0 || !isUuid(cat.id)}
+                            disabled={idx === 0}
                             onClick={() => void handleSwapCategory(idx, -1)}
                           >
                             ↑
@@ -1014,9 +1070,7 @@ export const AdminPage: React.FC = () => {
                           <button
                             type="button"
                             className="km-admin-btn km-admin-btn--ghost km-admin-btn--sm"
-                            disabled={
-                              idx === categories.length - 1 || !isUuid(cat.id)
-                            }
+                            disabled={idx === categories.length - 1}
                             onClick={() => void handleSwapCategory(idx, 1)}
                           >
                             ↓
@@ -1024,7 +1078,6 @@ export const AdminPage: React.FC = () => {
                           <button
                             type="button"
                             className="km-admin-btn km-admin-btn--ghost km-admin-btn--sm"
-                            disabled={!isUuid(cat.id)}
                             onClick={() => {
                               setEditingCatId(cat.id);
                               setEditingCatName(cat.name);
@@ -1035,7 +1088,6 @@ export const AdminPage: React.FC = () => {
                           <button
                             type="button"
                             className="km-admin-btn km-admin-btn--danger km-admin-btn--sm"
-                            disabled={!isUuid(cat.id)}
                             onClick={() => void handleDeleteCategory(cat)}
                           >
                             Delete

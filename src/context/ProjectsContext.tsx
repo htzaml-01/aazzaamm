@@ -25,10 +25,10 @@ export interface DbProjectRow {
 }
 
 interface DbServiceRow {
-  id: string;
+  id: string | number;
   name: string;
   sort_order: number;
-  created_at: string;
+  created_at?: string;
 }
 
 function mapRowToProject(row: DbProjectRow): ProjectItem {
@@ -51,9 +51,14 @@ function mapRowToProject(row: DbProjectRow): ProjectItem {
 async function fetchCategoriesFromSupabase(): Promise<{
   categories: ServiceCategory[];
   categoriesSource: "supabase" | "fallback";
+  categoriesError: string | null;
 }> {
   if (!supabase) {
-    return { categories: DEFAULT_CATEGORIES, categoriesSource: "fallback" };
+    return {
+      categories: DEFAULT_CATEGORIES,
+      categoriesSource: "fallback",
+      categoriesError: null,
+    };
   }
 
   try {
@@ -64,19 +69,28 @@ async function fetchCategoriesFromSupabase(): Promise<{
       .order("created_at", { ascending: true });
 
     if (error) {
-      return { categories: DEFAULT_CATEGORIES, categoriesSource: "fallback" };
+      return {
+        categories: DEFAULT_CATEGORIES,
+        categoriesSource: "fallback",
+        categoriesError: error.message,
+      };
     }
 
     return {
       categories: (data as DbServiceRow[]).map((row) => ({
-        id: row.id,
+        id: String(row.id),
         name: row.name,
         sortOrder: row.sort_order,
       })),
       categoriesSource: "supabase",
+      categoriesError: null,
     };
-  } catch {
-    return { categories: DEFAULT_CATEGORIES, categoriesSource: "fallback" };
+  } catch (err) {
+    return {
+      categories: DEFAULT_CATEGORIES,
+      categoriesSource: "fallback",
+      categoriesError: err instanceof Error ? err.message : String(err),
+    };
   }
 }
 
@@ -159,6 +173,7 @@ export const ProjectsProvider: React.FC<{ children: React.ReactNode }> = ({
   const [categoriesSource, setCategoriesSource] = useState<
     "supabase" | "fallback"
   >("fallback");
+  const [categoriesError, setCategoriesError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(isSupabaseConfigured);
   const [source, setSource] = useState<"supabase" | "fallback">("fallback");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -171,6 +186,7 @@ export const ProjectsProvider: React.FC<{ children: React.ReactNode }> = ({
     setErrorMessage(result.errorMessage);
     setCategories(result.categories);
     setCategoriesSource(result.categoriesSource);
+    setCategoriesError(result.categoriesError);
     setLoading(false);
   }, []);
 
@@ -184,6 +200,7 @@ export const ProjectsProvider: React.FC<{ children: React.ReactNode }> = ({
       setErrorMessage(result.errorMessage);
       setCategories(result.categories);
       setCategoriesSource(result.categoriesSource);
+      setCategoriesError(result.categoriesError);
       setLoading(false);
     });
     return () => {
@@ -201,6 +218,7 @@ export const ProjectsProvider: React.FC<{ children: React.ReactNode }> = ({
         heroCarouselProjects,
         categories,
         categoriesSource,
+        categoriesError,
         loading,
         source,
         errorMessage,

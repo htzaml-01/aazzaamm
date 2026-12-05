@@ -18,6 +18,7 @@ export interface ProjectsContextValue {
   heroCarouselProjects: ProjectItem[];
   categories: ServiceCategory[];
   categoriesSource: "supabase" | "fallback";
+  categoriesError: string | null;
   loading: boolean;
   source: "supabase" | "fallback";
   errorMessage: string | null;
@@ -29,6 +30,7 @@ export const ProjectsContext = createContext<ProjectsContextValue>({
   heroCarouselProjects: PROJECTS.slice(0, 7),
   categories: DEFAULT_CATEGORIES,
   categoriesSource: "fallback",
+  categoriesError: null,
   loading: false,
   source: "fallback",
   errorMessage: null,
