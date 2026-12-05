@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { PRELOADER_IMAGES } from "../data/projects";
 import { useProjects } from "../context/useProjects";
 
@@ -29,12 +29,23 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
     return () => ro.disconnect();
   }, []);
 
-  const activeImages =
-    heroCarouselProjects.length > 0
-      ? heroCarouselProjects.map((p) => p.coverImage).filter(Boolean)
-      : loading
-        ? []
-        : PRELOADER_IMAGES;
+  const activeImages = useMemo(() => {
+    if (heroCarouselProjects.length > 0) {
+      return heroCarouselProjects
+        .slice(0, 7)
+        .map((p) => p.coverImage)
+        .filter(Boolean);
+    }
+    return loading ? [] : PRELOADER_IMAGES.slice(0, 7);
+  }, [heroCarouselProjects, loading]);
+
+  // Preload top 7 project cover images so 120ms cycling is flicker-free
+  useEffect(() => {
+    activeImages.forEach((src) => {
+      const img = new Image();
+      img.src = src;
+    });
+  }, [activeImages]);
 
   // Cycle preloader images every 120ms
   useEffect(() => {
