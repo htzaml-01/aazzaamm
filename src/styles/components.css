@@ -271,20 +271,30 @@
 .km-card-meta {
   display: flex;
   flex-direction: row;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
+  gap: 8px 16px;
   width: 100%;
-  overflow: hidden;
+  flex-wrap: wrap;
+}
+
+.km-card-title {
+  min-width: 0;
 }
 
 .km-card-services {
-  flex: 1 0 0px;
-  width: 1px;
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
+  justify-content: flex-end;
+  gap: 4px 12px;
+  min-width: 0;
+}
+
+.km-card-service-item {
+  opacity: 0.7;
+  white-space: nowrap;
 }
 
 @media (max-width: 1199.98px) and (min-width: 810px) {
@@ -296,13 +306,25 @@
 @media (max-width: 809.98px) {
   .km-card {
     aspect-ratio: auto;
-    height: 280px;
+    height: auto;
+    gap: 10px;
+  }
+  .km-card-wrapper {
+    flex: none;
+    height: auto;
+    aspect-ratio: 1.4 / 1;
   }
   .km-card-float-wrap {
     display: none;
   }
+  .km-card-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 4px;
+  }
   .km-card-services {
-    justify-content: flex-end;
+    justify-content: flex-start;
   }
 }
 

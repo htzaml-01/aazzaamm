@@ -87,22 +87,18 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
       </div>
 
       <div className="km-card-meta">
-        <p className="preset-body-upper" style={{ whiteSpace: "pre" }}>
-          {project.title}
-        </p>
+        <p className="preset-body-upper km-card-title">{project.title}</p>
         <div className="km-card-services">
-          <p
-            className="preset-tag"
-            style={{ opacity: 0.7, whiteSpace: "pre" }}
-          >
-            {project.services[0]}
-          </p>
-          <p
-            className="preset-tag"
-            style={{ opacity: 0.7, whiteSpace: "pre" }}
-          >
-            {project.services[1]}
-          </p>
+          {project.services[0] && (
+            <p className="preset-tag km-card-service-item">
+              {project.services[0]}
+            </p>
+          )}
+          {project.services[1] && (
+            <p className="preset-tag km-card-service-item">
+              {project.services[1]}
+            </p>
+          )}
         </div>
       </div>
     </article>
